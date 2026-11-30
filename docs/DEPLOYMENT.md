@@ -48,7 +48,7 @@ Only after these components are implemented and reviewed should the department p
 
 No environment variable is necessary: demo mode is the default. Each stable visitor identity owns a separate `demo:<id>` workspace. The Student, Supervisor and Administrator buttons only select fictional personas within that visitor's sandbox.
 
-The demo has no email delivery, notifications or automated UKVI reporting. Existing demo workspaces are not reset during deployments. Local data and hosted data are separate.
+The demo offers email previews and dispatch-history simulation, without contacting Microsoft 365. It does not submit automated UKVI reports. Existing demo workspaces are not reset during deployments. Local data and hosted data are separate.
 
 ## Department mode
 
@@ -72,6 +72,10 @@ Membership and roster maintenance currently requires an operator. Remove the mem
 
 The provided sign-in is ChatGPT, not Imperial Microsoft Entra ID. Implement and review the university's approved sign-in path before institutional rollout. Do not simulate SSO with a name, email suffix or browser role selector.
 
+## Microsoft 365 notices
+
+See [record links and Microsoft 365 email notices](EMAIL_AND_SHARING.md) for the approved mailbox, runtime variables, server-only credentials, message preview, queue operation and recovery procedure. Apply the email schema migration before using the updated interface. Live sending is disabled by default and is always disabled in demo mode. Email configuration does not implement Imperial SSO.
+
 ## Operational decisions before real data
 
 - Approve the meeting fields, the nominated countersigning supervisor and electronic-signature declaration. The current form has one student and one accountable supervisor signer; additional attendees are recorded as text.
@@ -85,7 +89,7 @@ The provided sign-in is ChatGPT, not Imperial Microsoft Entra ID. Implement and 
 
 Read [Data storage, protection and institutional clearance](DATA_STORAGE.md) before configuring a departmental environment. It records the storage locations, implemented controls and verification gaps, and provides an internal clearance template. No completed institutional clearance is included in this repository.
 
-`workspaces` holds the people directory, reporting cycles and concurrency version. `memberships` binds a stable identity to a person in a workspace. `records` contains one row per student per reporting month, with the fields, signatures and history. A unique index prevents duplicate monthly records. Signed snapshots preserve prior submitted content when corrections are requested.
+`workspaces` holds the people directory, reporting cycles and concurrency version. `memberships` binds a stable identity to a person in a workspace. `records` contains one row per student per reporting month, with the fields, signatures and history. `email_campaigns` and `email_deliveries` retain approved notices, recipient details, initiating administrator and dispatch results. A unique index prevents duplicate monthly records. Signed snapshots preserve prior submitted content when corrections are requested.
 
 All write operations use parameterised SQL. The version update and record write run in a transactionally committed D1 batch, with the record write gated on that transaction's unique token. See [Cloudflare's D1 batch API](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch).
 

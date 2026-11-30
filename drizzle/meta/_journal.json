@@ -15,6 +15,13 @@
       "when": 1796077620898,
       "tag": "0001_record_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796080298917,
+      "tag": "0002_rapid_whiplash",
+      "breakpoints": true
     }
   ]
 }

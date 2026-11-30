@@ -2830,7 +2830,7 @@ td > small {
 }
 .admin-routine-actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 10px;
 }
 .admin-routine-actions > button {
@@ -3322,3 +3322,37 @@ td > small {
     display: table-cell;
   }
 }
+
+/* Departmental email notices */
+.email-configuration, .email-notice { display: flex; gap: 14px; padding: 20px 24px; background: #f0f4f1; border: 1px solid #d3e1d8; border-radius: 8px; margin-bottom: 22px; color: #244b3d; }
+.email-configuration svg { flex-shrink: 0; margin-top: 2px; }
+.email-configuration p { margin: 5px 0 0; font-size: 14px; }
+.email-card { background: #fff; border: 1px solid #e0e4df; border-radius: 10px; padding: 27px; margin-bottom: 24px; }
+.email-card h2 { font-size: 22px; margin: 0 0 12px; }
+.email-card > p, .email-confirm p { font-size: 14px; color: #5a655f; line-height: 1.65; }
+.email-controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: end; }
+.email-controls .field { margin: 4px 0; flex: 1; min-width: 200px; }
+.email-controls select { width: 100%; }
+.email-controls > button { margin-bottom: 5px; }
+.email-preview { margin: 22px 0; border: 1px solid #e0e4df; background: #fafbf9; border-radius: 6px; padding: 22px; }
+.email-preview dl { display: grid; grid-template-columns: 65px 1fr; gap: 10px; font-size: 14px; }
+.email-preview dt { color: #63716a; }
+.email-preview dd { margin: 0; overflow-wrap: anywhere; }
+.email-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.75 var(--font-body), sans-serif; margin: 24px 0 0; color: #33473d; }
+.email-confirm, .email-history-heading, .email-running { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.email-confirm p { max-width: 580px; margin: 0; }
+.email-confirm button { flex-shrink: 0; }
+.email-history-heading { margin-bottom: 12px; }
+.email-history-heading h2 { margin: 0; }
+.email-running { background: #f0f4f1; padding: 16px; margin: 16px 0; border-radius: 6px; }
+.email-empty { padding: 26px 0; }
+.email-campaign { border-top: 1px solid #e0e4df; padding: 18px 0; }
+.email-campaign summary { cursor: pointer; font-size: 14px; }
+.email-campaign summary > span, .email-campaign summary > small { display: block; color: #5a655f; margin: 8px 0 0 18px; }
+.email-campaign-actions { display: flex; gap: 18px; flex-wrap: wrap; margin: 20px 0; }
+.email-deliveries { list-style: none; padding: 0; margin: 18px 0 0; }
+.email-deliveries li { padding: 14px 0; border-top: 1px solid #ebeeea; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; font-size: 13px; }
+.email-deliveries li span, .email-deliveries li small { display: block; color: #5a655f; margin-top: 5px; overflow-wrap: anywhere; line-height: 1.5; }
+.record-nav-right { flex-wrap: wrap; }
+@media (max-width: 760px) { .email-card { padding: 20px; } .email-confirm, .email-history-heading, .email-running { align-items: stretch; flex-direction: column; gap: 14px; } .email-deliveries li { grid-template-columns: 1fr; gap: 10px; } .email-preview { padding: 16px; } }
+@media print { .email-configuration, .email-controls, .email-confirm, .email-running, .email-campaign-actions { display: none; } }

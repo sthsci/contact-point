@@ -13,7 +13,7 @@ Open the application address supplied by the department or follow the installati
 
 Choose the reporting month on Overview. Select Review next record or the Awaiting supervisor card. Open a student's record to read it.
 
-**Expected outcome:** The list contains student-signed records for your assigned students. Check it regularly because the app does not send email alerts.
+**Expected outcome:** The list contains student-signed records for your assigned students. A student may share a record link, and the administrator may issue an email notice. Sign in with your assigned account to open either link; check the review list regularly.
 
 ## 2. Review the meeting record
 
@@ -49,7 +49,7 @@ Meeting records are saved in the application database. In local or remote evalua
 
 ## Procedural questions
 
-**How are reminders issued?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.
+**How are reminders issued?** Administrators use Email participants to preview and issue notices through the configured Microsoft 365 mailbox. Students can use Share record link to contact their supervisor. The demonstration previews emails only. There is no scheduled reminder job. See [record links and Microsoft 365 email notices](EMAIL_AND_SHARING.md) for the procedure and ICT configuration.
 
 **How are completed records corrected?** Completed records are read-only. Contact the department administrator and follow the department's correction process. This version does not provide an amendment form.
 

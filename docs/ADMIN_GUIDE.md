@@ -23,17 +23,23 @@ Open People. Check each student's name, student ID and assigned supervisor. Ask 
 
 ## 2. Open a reporting month
 
-Select Open a reporting month. Choose the month and the date by which records are due, then select Open month. Communicate the deadline to students and supervisors through the established departmental channel.
+Select Open a reporting month. Choose the month and the date by which records are due, then select Open month. Use Email participants to prepare the monthly notice.
 
-**Expected outcome:** The new month appears in the month selector. Each student can create one record for that month. No email is sent automatically.
+**Expected outcome:** The new month appears in the month selector. Each student can create one record for that month. Email notices are reviewed and issued in the next step.
 
-## 3. Review outstanding records
+## 3. Email students and supervisors
 
-Select the month on Overview, then select View unfinished records. Check the status and the Next action label. Contact the student for Not started, Draft or Changes requested. Contact the assigned supervisor for Awaiting supervisor.
+Open Email participants, select the month and choose all participants or those with unfinished records. Select Preview notice and review the recipients, deadline and message. Select Email N participants to begin dispatch, and keep the page open. The demonstration instead offers Save preview to history and sends no email.
+
+**Expected outcome:** The app submits individual messages through the configured Microsoft 365 mailbox. Dispatch history records the outcomes and lets you resume or cancel queued messages. Acceptance by Microsoft 365 does not confirm delivery. Ask ICT to review failed or uncertain outcomes before a new notice.
+
+## 4. Review outstanding records
+
+Select the month on Overview, then select View unfinished records. Check the status and the Next action label. Contact the student for Not started, Draft or Changes requested. Contact the assigned supervisor for Awaiting supervisor. Email participants can prepare a reminder for students with unfinished records and their supervisors.
 
 **Expected outcome:** Each outstanding record identifies the responsible participant and next action. Consult the record for feedback and revision history.
 
-## 4. Review and export the register
+## 5. Review and export the register
 
 Check the selected month and review any outstanding records. Select Export register to download the CSV. Keep it in the department's approved location and follow the department's reporting procedure.
 
@@ -55,7 +61,7 @@ Meeting records are saved in the application database. In local or remote evalua
 
 ## Procedural questions
 
-**How are reminders issued?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.
+**How are reminders issued?** Administrators use Email participants to preview and issue notices through the configured Microsoft 365 mailbox. Students can use Share record link to contact their supervisor. The demonstration previews emails only. There is no scheduled reminder job. See [record links and Microsoft 365 email notices](EMAIL_AND_SHARING.md) for the procedure and ICT configuration.
 
 **How are completed records corrected?** Completed records are read-only. Contact the department administrator and follow the department's correction process. This version does not provide an amendment form.
 

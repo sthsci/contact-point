@@ -132,3 +132,40 @@ assert.equal(final.studentSignature.digest, final.supervisorSignature.digest);
 console.log(
   "PASS: anonymous access, CSRF, role isolation, concurrent cycle and record writes, persistence, and both signatures.",
 );
+
+const mail = async (role, body, origin = base) => {
+  const response = await fetch(`${base}/api/notifications?persona=${role}`, {
+    method: body ? "POST" : "GET",
+    headers: { Cookie: cookie, ...(body ? { Origin: origin, "Content-Type": "application/json" } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const text = await response.text();
+  let result;
+  try { result = JSON.parse(text); } catch { result = { error: text }; }
+  return { status: response.status, body: result };
+};
+assert.equal((await fetch(`${base}/api/notifications`)).status, 401);
+for (const role of ["student", "supervisor"]) {
+  assert.equal((await mail(role)).status, 403);
+  assert.equal((await mail(role, { action: "preview", cycleId: winner.id, kind: "opening" })).status, 403);
+}
+assert.equal((await mail("admin", { action: "preview" }, "https://unrelated.example")).status, 403);
+assert.equal((await mail("admin", { action: "preview", cycleId: winner.id, kind: "opening", recipient: "forged@example.test" })).status, 400);
+const overview = await mail("admin");
+assert.equal(overview.body.mode, "preview");
+const preview = await mail("admin", { action: "preview", cycleId: winner.id, kind: "opening" });
+assert.equal(preview.status, 200);
+assert.ok(preview.body.messages.some(m => m.role === "student"));
+assert.ok(preview.body.messages.some(m => m.role === "supervisor"));
+const notice = { action: "create", cycleId: winner.id, kind: "opening", digest: preview.body.digest, requestId: crypto.randomUUID() };
+assert.equal((await mail("admin", { ...notice, digest: "stale-preview" })).status, 409);
+const campaign = await mail("admin", notice);
+assert.equal(campaign.status, 200);
+assert.deepEqual((await mail("admin", notice)).body, campaign.body);
+assert.equal((await mail("admin", { ...notice, requestId: crypto.randomUUID() })).status, 409);
+assert.equal((await mail("admin", { action: "process", campaignId: campaign.body.campaignId })).status, 403);
+const history = await mail("admin");
+const savedCampaign = history.body.campaigns.find(c => c.id === campaign.body.campaignId);
+assert.equal(savedCampaign.deliveries.length, preview.body.messages.length);
+assert.ok(savedCampaign.deliveries.every(d => d.status === "preview"));
+console.log("PASS: email authentication, administrator-only access, CSRF, fixed recipients, preview validation, request replay, cooldown and demo delivery prevention.");

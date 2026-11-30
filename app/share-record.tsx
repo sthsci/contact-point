@@ -1,0 +1,94 @@
+"use client";
+import { useState } from "react";
+import { Check, Copy, Link2 } from "lucide-react";
+import { Modal } from "./signature";
+import { recordPath } from "../lib/links";
+export default function ShareRecord({
+  id,
+  demo,
+  unsaved,
+}: {
+  id: string;
+  demo: boolean;
+  unsaved: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const [url, setUrl] = useState("");
+  return (
+    <>
+      <button
+        className="text-button no-print"
+        onClick={() => {
+          setUrl(window.location.origin + recordPath(id));
+          setCopied(false);
+          setCopyError(false);
+          setOpen(true);
+        }}
+      >
+        <Link2 size={16} />
+        Share record link
+      </button>
+      {open && (
+        <Modal
+          title="Share record link"
+          eyebrow="RECORD ACCESS"
+          onClose={() => setOpen(false)}
+        >
+          <p className="muted">
+            Copy this link and send it to your assigned supervisor or department
+            administrator. They must sign in with an authorised account to open
+            the record.
+          </p>
+          {demo && (
+            <div className="email-notice">
+              Demonstration links work within this demo account. Another account
+              has a separate fictional workspace; this link does not grant
+              access to it.
+            </div>
+          )}
+          {unsaved && (
+            <p role="status" className="inline-error">
+              Save your changes before sharing. The link opens the latest saved
+              version.
+            </p>
+          )}
+          <label className="field">
+            Record link
+            <input readOnly value={url} onFocus={(e) => e.target.select()} />
+          </label>
+          <p className="fine-print">
+            The link contains a record identifier only. It does not include
+            meeting notes, signatures or an access token.
+          </p>
+          {copyError && (
+            <p role="status">
+              Select the link above and copy it using your browser or keyboard.
+            </p>
+          )}
+          <div className="modal-actions">
+            <button className="button secondary" onClick={() => setOpen(false)}>
+              Close
+            </button>
+            <button
+              className="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(url);
+                  setCopied(true);
+                  setCopyError(false);
+                } catch {
+                  setCopyError(true);
+                }
+              }}
+            >
+              {copied ? <Check size={16} /> : <Copy size={16} />}{" "}
+              {copied ? "Link copied" : "Copy link"}
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}

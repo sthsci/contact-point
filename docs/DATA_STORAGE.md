@@ -13,6 +13,7 @@ This guide explains where the application stores information, which protections 
 | Supervisory record | Reporting month, meeting date and format, supervisors present, discussion notes, training and next meeting date |
 | Electronic signatures | Typed name or drawn stroke coordinates, authenticated identity, participant ID, declaration, signing time and record digest |
 | Record history | Actions, times, responsible identities, correction feedback and earlier signed versions |
+| Email dispatch history | Approved batch, administrator name and identity, time, recipients, subject, body, queue state and provider outcome; no meeting notes or signatures |
 
 Drawn signatures are stored as coordinates within the record, rather than uploaded image files. The application does not perform biometric signature matching. It does not collect passwords, passport scans or visa-document uploads. Meeting notes should contain only information necessary for the departmental purpose; unrelated sensitive information should not be added.
 
@@ -26,6 +27,7 @@ Drawn signatures are stored as coordinates within the record, rather than upload
 | Remote VM evaluation | `.wrangler/state/` in the checkout on the remote VM | The database remains on that VM. The user's browser holds displayed records and unsaved form values during use. |
 | Hosted demonstration | Cloudflare D1 bound to the Worker as `DB` | The provider manages the database. This project has not established its precise storage jurisdiction, replication or recovery configuration. |
 | Future production VM | A database or volume selected by ICT | Proposed only. Record the actual host, storage service, region and operational owner after the runtime, database and authentication integrations are implemented. |
+| Email notices and mailbox copies | Application database, configured Microsoft 365 service, sender Sent Items and recipient mailboxes | The app retains approved notice text and outcomes. Mail-service locations, logs, access and retention require institutional review. |
 | CSV export | The browser's download destination | An unencrypted file containing names, student IDs and reporting metadata. It excludes discussion notes, signature drawings and detailed history. |
 | Printed records, saved PDFs and screenshots | The selected printer, device or file destination | These can include full meeting content and signatures. They remain accessible independently of the application. |
 | Backups and snapshots | The provider or operator's configured backup storage | Location, encryption, retention and restore permissions must be verified separately. A VM snapshot or device backup can copy the database. |
@@ -34,6 +36,16 @@ Drawn signatures are stored as coordinates within the record, rather than upload
 The application does not use browser local storage or IndexedDB as its record database. Unsaved edits remain in the page's memory; users must save their draft to persist it. Browser print, download and screen-capture functions can still create copies. Signing out or revoking an account does not remove copies already downloaded.
 
 The application code does not invoke an AI model to analyse meeting records. Hosted requests still pass through the authentication gateway and application hosting infrastructure, so those providers remain part of the processing arrangement.
+
+## Shared links and email storage
+
+A shared record link identifies a record without granting access. The recipient must authenticate and pass the existing role and assignment checks. A link can remain in messages or browser history after access is revoked; it must never act as a bearer credential.
+
+Administrators can issue notices through a configured Microsoft 365 mailbox. Message bodies contain the reporting deadline, participant name, instructions and sign-in link. Meeting notes, student IDs and signatures are excluded. The application database retains approved message bodies, recipients, initiating administrator and dispatch outcomes. Preview-only batches are also retained in their demo workspace.
+
+Microsoft 365 processes outgoing messages, and this adapter requests copies in the sender's Sent Items. Recipient mailboxes and mail-service logs create further stores outside the application database. Record their location, access, retention and deletion arrangements in the institution's assessment. Revoking application access does not delete previously received messages. No institution-specific Microsoft 365 data location or retention setting has been verified here.
+
+The Microsoft application credential is stored in the hosting platform's server-side secret configuration. It is not stored in the participant directory, message history or client bundle. The adapter obtains short-lived access tokens in server memory and omits credentials and provider response bodies from application error logs. ICT must manage mailbox permissions, credential expiry and rotation. See [email configuration and recovery](EMAIL_AND_SHARING.md).
 
 ## Location and encryption
 
@@ -70,7 +82,7 @@ The implementation also provides:
 - Parameterised SQL, input limits and validation before saving.
 - Same-origin JSON write requests and transactional version checks that reject conflicting updates.
 - Signed snapshots with declarations, identities, times and matching content digests. Completed records cannot be edited through normal application actions.
-- `Cache-Control: private, no-store` on record and identity API responses. This directs compliant caches not to store those responses; it does not prevent a user from making a copy.
+- `Cache-Control: private, no-store` on record, identity and email API responses. This directs compliant caches not to store those responses; it does not prevent a user from making a copy.
 - Error logging that omits meeting bodies and signatures in the application's API error handler. Provider logs require a separate configuration review.
 - CSV formula neutralisation and exclusion of discussion notes and drawn signatures from the reporting export.
 
@@ -78,7 +90,7 @@ The record history is protected by application rules. It is not an external immu
 
 ## Retention, backups and deletion
 
-There is no default retention deadline or automatic deletion job. Records persist until an authorised operator removes them. The department must define the retention rule and legal or administrative holds, and ICT must implement the corresponding process. Retention decisions should cover drafts, completed records, signed history, exports, logs, replicas and backup expiry.
+There is no default retention deadline or automatic deletion job. Records persist until an authorised operator removes them. The department must define the retention rule and legal or administrative holds, and ICT must implement the corresponding process. Retention decisions should cover drafts, completed records, signed history, email dispatch history, mailbox copies, exports, logs, replicas and backup expiry.
 
 The application does not schedule backups. Provider recovery features may be available, but their configuration and retention have not been verified for this demonstration. Record the backup frequency, recovery point and recovery time requirements, destination, encryption, access and restore-test result before operational use. Store recovery copies separately from the primary system according to the approved arrangement.
 

@@ -80,10 +80,12 @@ export function SignatureStamp({
 }
 export function Modal({
   title,
+  eyebrow = "ELECTRONIC DECLARATION",
   children,
   onClose,
 }: {
   title: string;
+  eyebrow?: string;
   children: React.ReactNode;
   onClose: () => void;
 }) {
@@ -105,7 +107,7 @@ export function Modal({
     >
       <div className="modal-top">
         <div>
-          <span className="eyebrow">ELECTRONIC DECLARATION</span>
+          <span className="eyebrow">{eyebrow}</span>
           <h2>{title}</h2>
         </div>
         <button

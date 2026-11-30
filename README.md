@@ -32,7 +32,7 @@ The existing [owner-private demonstration](https://contact-point-life-sciences.e
 | Supervisor | Open a record awaiting review, check it, then sign or request a correction. | [Supervisor guide](docs/SUPERVISOR_GUIDE.md) |
 | Administrator | Check people, open a reporting month, follow up on unfinished records and export the register. | [Administrator guide](docs/ADMIN_GUIDE.md) |
 
-The app includes the same numbered guides under **Admin guide** or **User guide**, with buttons that open each task. **Print guide** provides a copy for local training. Each record shows who needs to act next. The app does not send email reminders; follow-up uses the department's usual communication channel.
+The app includes the same numbered guides under **Admin guide** or **User guide**, with buttons that open each task. **Print guide** provides a copy for local training. Each record shows who needs to act next. Students can share a saved record link with their supervisor or administrator. Administrators can preview and issue individual notices through an ICT-configured Microsoft 365 mailbox. See [record links and email notices](docs/EMAIL_AND_SHARING.md).
 
 The administrator's monthly routine uses the interface. Initial account setup and changes to supervisor assignments still require a system operator. See [technical deployment](docs/DEPLOYMENT.md), [form mapping](docs/FORM_MAPPING.md) and [pilot acceptance checks](docs/ACCEPTANCE.md).
 
@@ -166,7 +166,7 @@ For direct production deployment on an Imperial VM, ICT or a developer must firs
 3. **Supervisor:** sign in with a separate assigned account, review the student-signed version and either countersign or request corrections.
 4. **Administrator:** review unfinished records, contact the responsible participant, and export the register for the selected month.
 
-The full [administrator](docs/ADMIN_GUIDE.md), [student](docs/STUDENT_GUIDE.md) and [supervisor](docs/SUPERVISOR_GUIDE.md) guides explain the available buttons, statuses and correction procedure. Account creation and supervisor reassignment currently require the system operator. Reminder emails are not automated.
+The full [administrator](docs/ADMIN_GUIDE.md), [student](docs/STUDENT_GUIDE.md) and [supervisor](docs/SUPERVISOR_GUIDE.md) guides explain the available buttons, statuses and correction procedure. Account creation and supervisor reassignment currently require the system operator. Administrators can initiate an email batch for students and supervisors; the app submits it while the email page remains open. There is no scheduled reminder job.
 
 ## Data storage, protection and institutional clearance
 
@@ -185,6 +185,14 @@ The full [administrator](docs/ADMIN_GUIDE.md), [student](docs/STUDENT_GUIDE.md) 
 | Backups, snapshots and service logs | Locations selected by the operator or hosting provider | Separate copies and operational metadata; their locations, access and retention must also be recorded |
 
 The app stores names, student IDs, email addresses, supervisor assignments, meeting details, typed names or drawn signature strokes, signing times and record history. No passport or visa-document upload is provided. Submitted records are stored in the application database; GitHub Pages does not receive them. Hosting services may retain connection logs, which must be considered separately from meeting records.
+
+### Email notices and stored copies
+
+Students can use **Share record link** after saving a record. Recipients must sign in and already have permission to read it. Administrators use **Email participants** to review a monthly notice or an outstanding-record reminder, then submit individual messages to students and assigned supervisors. Each supervisor receives one message per batch.
+
+The demonstration saves previews and sends no email. Live dispatch requires department mode and an ICT-configured Microsoft 365 mailbox. Configure `MAIL_MODE`, `MAIL_TENANT_ID`, `MAIL_CLIENT_ID`, `MAIL_CLIENT_SECRET`, `MAIL_SENDER` and `APP_BASE_URL` in the application server's runtime environment. Keep credentials out of Git and GitHub Pages. The [email guide](docs/EMAIL_AND_SHARING.md) provides the administrator procedure, setup and recovery instructions.
+
+The database retains approved email bodies, recipients, initiating administrator and outcomes. Microsoft 365 and recipient mailboxes hold additional copies; the adapter requests a Sent Items copy. Emails contain the deadline and sign-in link, without meeting notes or signatures. Include these stores and mail-service metadata in the institutional storage assessment and retention arrangements. Microsoft 365 acceptance is not delivery confirmation.
 
 ### Protections and their limits
 
@@ -266,7 +274,7 @@ The supplied hosting uses Sign in with ChatGPT. Imperial Microsoft Entra ID/SSO 
 
 This is a working pilot implementation, not a declaration of UKVI compliance. It records supervision and signature history; it does not decide immigration status or submit reports to UKVI. [Imperial's engagement-monitoring guidance](https://www.imperial.ac.uk/admin-services/student-records-and-data/for-staff/visa-compliance/engagement-monitoring/) assigns monitoring responsibility to departments. The reporting month and deadline are workflow settings, not a hard-coded interpretation of visa rules.
 
-Before real student use, the department needs to approve the form, acceptable electronic-signature method, sign-in, record retention, access arrangements, hosting and support. Notifications, scheduled reminders, institutional SSO, multiple countersigning supervisors, retention/deletion tooling and a formal completed-record amendment process are not included. There is no billing integration or automatic communication.
+Before real student use, the department needs to approve the form, acceptable electronic-signature method, sign-in, record retention, access arrangements, hosting and support. Scheduled reminders, institutional SSO, multiple countersigning supervisors, retention/deletion tooling and a formal completed-record amendment process are not included. There is no billing integration. Microsoft 365 notices require an approved sender configured by ICT; the demo produces previews only.
 
 Signatures are electronic acknowledgements with content fingerprints, not qualified or independently certified digital signatures. Database operators can modify stored data; the history is protected by application rules, not an external immutable ledger.
 

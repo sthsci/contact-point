@@ -37,7 +37,7 @@ for (const [role, guide] of Object.entries(roleGuides)) {
   );
   sections.push(
     "## Procedural questions",
-    "**How are reminders issued?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.",
+    "**How are reminders issued?** Administrators use Email participants to preview and issue notices through the configured Microsoft 365 mailbox. Students can use Share record link to contact their supervisor. The demonstration previews emails only. There is no scheduled reminder job. See [record links and Microsoft 365 email notices](EMAIL_AND_SHARING.md) for the procedure and ICT configuration.",
     "**How are completed records corrected?** Completed records are read-only. Contact the department administrator and follow the department's correction process. This version does not provide an amendment form.",
     "**What does Export register include?** It includes every student visible to your role for the selected month, regardless of search and status filters. The CSV contains names, student IDs, supervisors, meeting dates and formats, record status, next meeting dates, signing times and a content fingerprint. It excludes discussion notes, signature drawings and detailed history. It is a reporting extract, not a full backup.",
     "**How should a record version conflict be resolved?** Another window or user may have saved a change. Copy any unsaved notes before selecting Refresh record. Refreshing discards unsaved edits in the current window. Review the latest version before continuing.",

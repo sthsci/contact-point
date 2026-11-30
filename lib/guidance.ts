@@ -1,6 +1,7 @@
 import type { Role, Status } from "./domain";
 
 export type GuideAction =
+  | "email"
   | "people"
   | "month"
   | "attention"
@@ -89,16 +90,25 @@ export const roleGuides: Record<
       {
         title: "Open a reporting month",
         instruction:
-          "Select Open a reporting month. Choose the month and the date by which records are due, then select Open month. Communicate the deadline to students and supervisors through the established departmental channel.",
+          "Select Open a reporting month. Choose the month and the date by which records are due, then select Open month. Use Email participants to prepare the monthly notice.",
         result:
-          "The new month appears in the month selector. Each student can create one record for that month. No email is sent automatically.",
+          "The new month appears in the month selector. Each student can create one record for that month. Email notices are reviewed and issued in the next step.",
         action: "month",
         button: "Open a reporting month",
       },
       {
+        title: "Email students and supervisors",
+        instruction:
+          "Open Email participants, select the month and choose all participants or those with unfinished records. Select Preview notice and review the recipients, deadline and message. Select Email N participants to begin dispatch, and keep the page open. The demonstration instead offers Save preview to history and sends no email.",
+        result:
+          "The app submits individual messages through the configured Microsoft 365 mailbox. Dispatch history records the outcomes and lets you resume or cancel queued messages. Acceptance by Microsoft 365 does not confirm delivery. Ask ICT to review failed or uncertain outcomes before a new notice.",
+        action: "email",
+        button: "Email participants",
+      },
+      {
         title: "Review outstanding records",
         instruction:
-          "Select the month on Overview, then select View unfinished records. Check the status and the Next action label. Contact the student for Not started, Draft or Changes requested. Contact the assigned supervisor for Awaiting supervisor.",
+          "Select the month on Overview, then select View unfinished records. Check the status and the Next action label. Contact the student for Not started, Draft or Changes requested. Contact the assigned supervisor for Awaiting supervisor. Email participants can prepare a reminder for students with unfinished records and their supervisors.",
         result:
           "Each outstanding record identifies the responsible participant and next action. Consult the record for feedback and revision history.",
         action: "attention",
@@ -143,7 +153,7 @@ export const roleGuides: Record<
         instruction:
           "Review the details and select Sign & submit. Type your full name or draw your signature, confirm the declaration, then select Sign this record.",
         result:
-          "The status becomes Awaiting supervisor. The details are locked and appear in your supervisor's review list. The app does not send an email.",
+          "The status becomes Awaiting supervisor. The details are locked and appear in your supervisor's review list. Select Share record link, then Copy link, and send it to your supervisor or administrator. They must sign in with an authorised account; signing alone does not send an email.",
         action: "start",
         button: "Review my record",
       },
@@ -168,7 +178,7 @@ export const roleGuides: Record<
         instruction:
           "Choose the reporting month on Overview. Select Review next record or the Awaiting supervisor card. Open a student's record to read it.",
         result:
-          "The list contains student-signed records for your assigned students. Check it regularly because the app does not send email alerts.",
+          "The list contains student-signed records for your assigned students. A student may share a record link, and the administrator may issue an email notice. Sign in with your assigned account to open either link; check the review list regularly.",
         action: "queue",
         button: "View records to review",
       },

@@ -7,14 +7,16 @@
 - Concurrent cycle creation and record saves: one succeeds, one receives a conflict, and no history is lost.
 - Browser: student creates and saves a meeting, signs with a typed name, supervisor draws a signature, record becomes complete and read-only.
 - Desktop and narrow-screen layout, student search and persistent database records.
+- Shared-link copying and sign-in return path; narrow-screen email previews, both recipient roles and saved preview history.
+- Mocked Microsoft 365 acceptance, rejection and uncertain outcomes; SQL queue isolation, request replay, concurrent claims and demo-only transport prevention.
 
 ## Check the guides and interface
 
-- Open Admin guide and follow the four tasks using the buttons provided. Check that the people list, month dialog, unfinished-record filter and export correspond to the instructions.
+- Open Admin guide and follow the five tasks using the buttons provided. Check that the people list, month dialog, unfinished-record filter and export correspond to the instructions.
 - Confirm that the student overview identifies the next step for a new, draft, returned, awaiting-supervisor and complete record.
 - Check that Review next record opens a student-signed record assigned to the supervisor.
 - Read each user guide on a narrow screen and check Print guide before distributing it.
-- Confirm that staff understand reminders are manual and that Complete refers to the record, not an immigration decision.
+- Confirm that staff understand administrators initiate email batches, the demo previews only, Microsoft 365 acceptance does not confirm delivery, and Complete refers to the record rather than an immigration decision.
 
 ## Repeat with separate pilot accounts
 
@@ -44,3 +46,13 @@ The demo's role switch demonstrates the workflow; it is not evidence that univer
 - Store a test CSV in the approved location and confirm its access controls. Check the handling of downloaded, printed and backup copies separately from the application.
 
 These are operator acceptance tasks; they are not represented as completed by the application's unit tests.
+
+## Record links and email acceptance
+
+- Copy a saved student's record link. Confirm that signing in preserves the target, the assigned supervisor can open it, and an unrelated account cannot. Check that unsaved changes are not represented as saved content.
+- Preview notices for both audiences and outstanding-record reminders. Confirm the month, deadline, individual recipient and one message per supervisor. Verify that emails contain no discussion notes or signatures.
+- Confirm that student and supervisor accounts cannot use any email API action, cross-origin requests fail, and supplied arbitrary recipients or message bodies are rejected.
+- Run the unit tests for scoped SQL queues, request replay, atomic claims, preview fingerprints, interrupted outcomes and mocked Microsoft 365 responses. No real messages are sent by these tests.
+- In an approved test deployment, configure a restricted sender with ICT. Issue a notice only to the approved test roster, confirm actual message receipt, inspect Sent Items and message trace, and verify mailbox scope. This live-mail acceptance has **not** been performed during development.
+- Pause and resume a test batch, cancel queued messages and simulate service failure. Check accepted messages are not retried, uncertain messages require review, and changing participant details cancels the affected queued message.
+- Include dispatch history, sender and recipient mailbox copies, credentials and mail-service metadata in the storage, access and retention review.

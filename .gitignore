@@ -45,3 +45,6 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# Non-secret configuration reference only.
+!.env.example

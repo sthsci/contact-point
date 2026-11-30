@@ -25,7 +25,7 @@ Add the meeting date, format, supervisors present, discussion notes and next mee
 
 Review the details and select Sign & submit. Type your full name or draw your signature, confirm the declaration, then select Sign this record.
 
-**Expected outcome:** The status becomes Awaiting supervisor. The details are locked and appear in your supervisor's review list. The app does not send an email.
+**Expected outcome:** The status becomes Awaiting supervisor. The details are locked and appear in your supervisor's review list. Select Share record link, then Copy link, and send it to your supervisor or administrator. They must sign in with an authorised account; signing alone does not send an email.
 
 ## 4. Confirm the record status
 
@@ -49,7 +49,7 @@ Meeting records are saved in the application database. In local or remote evalua
 
 ## Procedural questions
 
-**How are reminders issued?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.
+**How are reminders issued?** Administrators use Email participants to preview and issue notices through the configured Microsoft 365 mailbox. Students can use Share record link to contact their supervisor. The demonstration previews emails only. There is no scheduled reminder job. See [record links and Microsoft 365 email notices](EMAIL_AND_SHARING.md) for the procedure and ICT configuration.
 
 **How are completed records corrected?** Completed records are read-only. Contact the department administrator and follow the department's correction process. This version does not provide an amendment form.
 

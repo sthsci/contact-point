@@ -49,6 +49,9 @@ import {
 } from "../lib/domain";
 import { Modal, SignDialog, SignatureStamp } from "./signature";
 import RoleGuide from "./role-guide";
+import EmailPanel from "./email-panel";
+import ShareRecord from "./share-record";
+import { signInPath, monthPath } from "../lib/links";
 import { roleNames, statusGuidance } from "../lib/guidance";
 import type { GuideAction } from "../lib/guidance";
 import { applicationTitle, applicationSubtitle } from "../lib/branding";
@@ -133,6 +136,17 @@ export default function Workspace() {
       if (!r.ok) throw new Error(body.error);
       setAuth(false);
       setData(body);
+      const params = new URLSearchParams(window.location.search);
+      const linkedId = params.get("record");
+      const linkedMonth = params.get("month");
+      const linkedRecord = linkedId ? body.meetings.find(m => m.id === linkedId) : undefined;
+      if (linkedId) {
+        if (linkedRecord) { setSelected(linkedRecord.id); setCycleId(linkedRecord.cycleId); }
+        else { setSelected(null); setError("This record is unavailable to your account. Check that you used the correct assigned account, or contact the department administrator."); }
+      } else if (linkedMonth) {
+        if (body.cycles.some(c => c.id === linkedMonth)) setCycleId(linkedMonth);
+        else setError("This reporting month is unavailable. Contact the department administrator.");
+      }
       setCycleId(
         (c) =>
           c ||
@@ -150,6 +164,8 @@ export default function Workspace() {
     }
   }, []);
   useEffect(() => {
+    // The role determines which server-scoped workspace must be fetched.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load(persona);
   }, [persona, load]);
   useEffect(() => {
@@ -181,6 +197,7 @@ export default function Workspace() {
   const move = (next: string) => {
     if (!leave()) return;
     setSelected(null);
+    window.history.replaceState(null, "", cycleId ? monthPath(cycleId) : "/");
     setPage(next);
     setQuery("");
     setFilter("all");
@@ -311,7 +328,8 @@ export default function Workspace() {
     if (action === "month") {
       setError("");
       setCycleModal(true);
-    } else if (action === "export") exportCSV();
+    } else if (action === "email") move("email");
+    else if (action === "export") exportCSV();
     else if (action === "people") move("students");
     else if (action === "start") void start();
     else {
@@ -340,7 +358,7 @@ export default function Workspace() {
           </p>
           <a
             className="button"
-            href="/signin-with-chatgpt?return_to=/"
+            href={typeof window === "undefined" ? "/signin-with-chatgpt?return_to=/" : signInPath(window.location.pathname, window.location.search)}
             target="_top"
           >
             Open your workspace <ArrowRight size={18} />
@@ -374,6 +392,7 @@ export default function Workspace() {
               label: data?.person.role === "student" ? "My details" : "People",
               icon: Users,
             },
+            ...(data?.person.role === "admin" ? [{ id: "email", label: "Email participants", icon: Mail }] : []),
             {
               id: "help",
               label:
@@ -437,7 +456,7 @@ export default function Workspace() {
                 ? "Meeting record"
                 : page === "help"
                   ? "User guide"
-                  : "Engagement records"}
+                  : page === "email" ? "Email participants" : "Engagement records"}
             </span>
           </div>
           <div className="topbar-right">
@@ -479,6 +498,7 @@ export default function Workspace() {
                   onClick={() => {
                     if (!leave()) return;
                     setSelected(null);
+                    window.history.replaceState(null, "", cycleId ? monthPath(cycleId) : "/");
                     setPersona(role);
                     setPage("overview");
                     setFilter("all");
@@ -520,6 +540,7 @@ export default function Workspace() {
               onBack={() => {
                 if (leave()) {
                   setSelected(null);
+                  window.history.replaceState(null, "", monthPath(active.cycleId));
                   setError("");
                 }
               }}
@@ -531,6 +552,8 @@ export default function Workspace() {
                 if (leave()) await load(persona);
               }}
             />
+          ) : data && page === "email" && data.person.role === "admin" ? (
+            <EmailPanel cycles={data.cycles} cycleId={cycleId} onCycleChange={setCycleId} persona={persona} />
           ) : data && page === "help" ? (
             <RoleGuide
               role={data.person.role}
@@ -633,6 +656,7 @@ export default function Workspace() {
                     </select>
                     <ChevronDown size={13} />
                   </label>
+                  {data.person.role === "admin" && <button className="button secondary" onClick={() => move("email")} disabled={!cycle}><Mail size={16}/>Email participants</button>}
                   {data.person.role !== "student" && (
                     <button
                       className="button secondary"
@@ -670,7 +694,7 @@ export default function Workspace() {
                         : myRecord?.status === "complete"
                           ? "Both signatures are saved. No further signature is needed for this month."
                           : myRecord?.status === "awaiting"
-                            ? "Your details are locked. The assigned supervisor can now sign or request a correction. No email is sent automatically."
+                            ? "Your details are locked. Open the record and use Share record link to ask your assigned supervisor to review it."
                             : myRecord?.status === "returned"
                               ? "Read the change request, correct the details and sign the revised version."
                               : "Enter the meeting details, save your draft, then select Sign & submit when you are ready."}
@@ -750,12 +774,18 @@ export default function Workspace() {
                       },
                       {
                         n: 3,
+                        title: "Email participants",
+                        detail: "Review and issue a notice",
+                        action: "email",
+                      },
+                      {
+                        n: 4,
                         title: "View unfinished records",
                         detail: "Responsible participant",
                         action: "attention",
                       },
                       {
-                        n: 4,
+                        n: 5,
                         title: "Export register",
                         detail: "Selected month, all students",
                         action: "export",
@@ -765,7 +795,7 @@ export default function Workspace() {
                         key={item.n}
                         disabled={
                           !cycle &&
-                          ["attention", "export"].includes(item.action)
+                          ["email", "attention", "export"].includes(item.action)
                         }
                         onClick={() => guideAction(item.action as GuideAction)}
                       >
@@ -1170,11 +1200,11 @@ function CycleDialog({
   const [month, setMonth] = useState("");
   const [due, setDue] = useState("");
   return (
-    <Modal title="Open a reporting month" onClose={onClose}>
+    <Modal title="Open a reporting month" eyebrow="REPORTING PERIOD" onClose={onClose}>
       <p className="muted">
         Choose the month and the deadline for completed records. Each student
-        can create one record for that month. Tell participants the deadline
-        through your usual department channel; the app does not send an email.
+        can create one record for that month. After opening the month, use
+        Email participants to review and issue a notice to students and supervisors.
       </p>
       <form
         onSubmit={(e) => {
@@ -1289,6 +1319,7 @@ function RecordEditor({
           <span className="muted">
             {data.cycles.find((c) => c.id === meeting.cycleId)?.label}
           </span>
+          <ShareRecord id={meeting.id} demo={data.demo} unsaved={isDirty}/>
           <button
             className="text-button no-print"
             onClick={() => window.print()}

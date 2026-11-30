@@ -42,3 +42,45 @@ export const memberships = sqliteTable("memberships", {
   workspace: text("workspace").notNull(),
   personId: text("person_id").notNull(),
 });
+
+// An approved message batch and its individual dispatch outcomes. No meeting notes.
+export const emailCampaigns = sqliteTable(
+  "email_campaigns",
+  {
+    id: text("id").primaryKey(),
+    workspace: text("workspace").notNull(),
+    cycleId: text("cycle_id").notNull(),
+    kind: text("kind").notNull(),
+    mode: text("mode").notNull(),
+    digest: text("digest").notNull(),
+    createdAt: text("created_at").notNull(),
+    createdBy: text("created_by").notNull(),
+    identity: text("identity").notNull(),
+  },
+  (table) => [
+    index("email_campaign_workspace").on(table.workspace, table.createdAt),
+  ],
+);
+
+export const emailDeliveries = sqliteTable(
+  "email_deliveries",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id")
+      .notNull()
+      .references(() => emailCampaigns.id),
+    workspace: text("workspace").notNull(),
+    document: text("document").notNull(),
+    status: text("status").notNull(),
+    claimedAt: text("claimed_at"),
+    finishedAt: text("finished_at"),
+    detail: text("detail"),
+  },
+  (table) => [
+    index("email_delivery_queue").on(
+      table.workspace,
+      table.campaignId,
+      table.status,
+    ),
+  ],
+);

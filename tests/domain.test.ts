@@ -7,7 +7,7 @@ import {
   digestRecord,
   scopeWorkspace,
 } from "../lib/domain.ts";
-import type { Session, WorkspaceData, Fields } from "../lib/domain.ts";
+import type { Session, Fields } from "../lib/domain.ts";
 import { makeDemo } from "../lib/seed.ts";
 
 const now = new Date("2026-11-30T12:00:00Z");

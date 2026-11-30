@@ -79,7 +79,7 @@ export default function RoleGuide({
           <summary>Initial departmental setup</summary>
           <p>
             Ask the system operator to set up participant accounts, assign
-            supervisors and check access. Confirm the department's reporting
+            supervisors and check access. Confirm the department’s reporting
             dates, record retention and signature process before using real
             student data.
           </p>
@@ -160,16 +160,17 @@ export default function RoleGuide({
         <details>
           <summary>How are reminders issued?</summary>
           <p>
-            Use the contact details on People and send a reminder through your
-            usual department channel. The app does not send reminders or
-            notification emails.
+            Administrators use Email participants to preview and issue notices
+            through the configured Microsoft 365 mailbox. Students can use Share
+            record link to contact their supervisor. The demonstration previews
+            emails only. There is no scheduled reminder job.
           </p>
         </details>
         <details>
           <summary>How are completed records corrected?</summary>
           <p>
             Completed records are read-only. Contact the department
-            administrator, who should follow the department's agreed correction
+            administrator, who should follow the department’s agreed correction
             process. This version does not provide an amendment form.
           </p>
         </details>
@@ -210,7 +211,7 @@ export default function RoleGuide({
             target="_blank"
             rel="noreferrer"
           >
-            Read Imperial's engagement monitoring guidance{" "}
+            Read Imperial’s engagement monitoring guidance{" "}
             <ExternalLink size={12} />
           </a>
         </p>
