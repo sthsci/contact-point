@@ -72,7 +72,7 @@ export function SignatureStamp({
       ) : (
         <div className="unsigned">
           <PenLine size={21} />
-          <p>Ready when you are.</p>
+          <p>Signature not yet added.</p>
         </div>
       )}
     </div>
@@ -153,12 +153,9 @@ export function SignDialog({
     consent &&
     (method === "typed" || strokes.some((s) => s.length > 1));
   return (
-    <Modal
-      title="Make it official. Sign here."
-      onClose={() => !busy && onClose()}
-    >
+    <Modal title="Sign the meeting record" onClose={() => !busy && onClose()}>
       <p className="muted">
-        You’re signing this exact version of the meeting record as{" "}
+        You are signing the current version of this record as{" "}
         <strong>{name}</strong>.
       </p>
       <div className="segmented signature-tabs" aria-label="Signature method">

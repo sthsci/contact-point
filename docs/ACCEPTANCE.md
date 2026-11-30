@@ -8,6 +8,14 @@
 - Browser: student creates and saves a meeting, signs with a typed name, supervisor draws a signature, record becomes complete and read-only.
 - Desktop and narrow-screen layout, student search and persistent database records.
 
+## Check the guides and interface
+
+- Open Admin guide and follow the four tasks using the buttons provided. Check that the people list, month dialog, unfinished-record filter and export correspond to the instructions.
+- Confirm that the student overview identifies the next step for a new, draft, returned, awaiting-supervisor and complete record.
+- Check that Review next record opens a student-signed record assigned to the supervisor.
+- Read each user guide on a narrow screen and check Print guide before distributing it.
+- Confirm that staff understand reminders are manual and that Complete refers to the record, not an immigration decision.
+
 ## Repeat with separate pilot accounts
 
 1. Sign in as student A. Only their records and assigned supervisor are visible. Student B's record cannot be fetched or changed.

@@ -3,7 +3,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Contact Point · Life Sciences",
   description:
-    "Supervisory meeting records. One form, two signatures, no uploads. Independent demonstration for Life Sciences.",
+    "Online supervisory meeting records with student and supervisor signatures. Independent demonstration for Life Sciences.",
   robots: { index: false, follow: false },
   icons: { icon: "/favicon.svg" },
 };

@@ -1,0 +1,220 @@
+"use client";
+import { useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  Printer,
+  ExternalLink,
+  Info,
+} from "lucide-react";
+import type { Role } from "../lib/domain";
+import { roleGuides, roleNames, statusGuidance } from "../lib/guidance";
+import type { GuideAction } from "../lib/guidance";
+
+export default function RoleGuide({
+  role,
+  demo,
+  month,
+  onAction,
+}: {
+  role: Role;
+  demo: boolean;
+  month?: string;
+  onAction: (action: GuideAction) => void;
+}) {
+  const [view, setView] = useState<Role>(role);
+  const guide = roleGuides[view];
+  return (
+    <div className="role-guide">
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">USING CONTACT POINT</span>
+          <h1>{guide.title}</h1>
+          <p>{guide.intro}</p>
+        </div>
+        <button
+          className="button secondary no-print"
+          onClick={() => window.print()}
+        >
+          <Printer size={16} />
+          Print guide
+        </button>
+      </div>
+      <div
+        className="guide-role-tabs segmented no-print"
+        aria-label="Choose a user guide"
+      >
+        {(["admin", "student", "supervisor"] as Role[]).map((r) => (
+          <button key={r} aria-pressed={r === view} onClick={() => setView(r)}>
+            {roleNames[r]}
+          </button>
+        ))}
+      </div>
+      <div className="guide-context">
+        <BookOpen size={18} />
+        <p>
+          {view === role ? (
+            <>
+              These buttons open the corresponding parts of your workspace.{" "}
+              {month ? (
+                <>
+                  Selected month: <strong>{month}</strong>.
+                </>
+              ) : (
+                "No reporting month is open yet."
+              )}
+            </>
+          ) : (
+            <>
+              You are reading the {roleNames[view].toLowerCase()} guide.{" "}
+              {demo
+                ? "Switch the demo perspective at the top of the page to try these actions."
+                : "Your account retains its assigned permissions."}
+            </>
+          )}
+        </p>
+      </div>
+      {view === "admin" && (
+        <details className="guide-setup">
+          <summary>Before the first reporting month</summary>
+          <p>
+            Ask the system operator to set up participant accounts, assign
+            supervisors and check access. Confirm the department's reporting
+            dates, record retention and signature process before using real
+            student data.
+          </p>
+          <p>
+            The People page lets you check existing details. Account invitations
+            and changes to assignments are not available in the interface yet.
+          </p>
+          <p>
+            The demo uses fictional records and ChatGPT sign-in. Imperial single
+            sign-on still requires integration.
+          </p>
+        </details>
+      )}
+      <ol className="guide-step-list">
+        {guide.steps.map((step, i) => (
+          <li key={step.title}>
+            <span className="guide-step-number" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div className="guide-step-content">
+              <h2>{step.title}</h2>
+              <p>{step.instruction}</p>
+              <div className="guide-result">
+                <strong>What happens next</strong>
+                <p>{step.result}</p>
+              </div>
+              {view === role && (
+                <button
+                  className="button secondary no-print"
+                  disabled={
+                    !month && !["people", "month"].includes(step.action)
+                  }
+                  onClick={() => onAction(step.action)}
+                >
+                  {step.button}
+                  <ArrowRight size={15} />
+                </button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <section className="panel guide-status">
+        <div className="panel-heading">
+          <div>
+            <h2>What each status means</h2>
+            <p>Use the status to identify who needs to act.</p>
+          </div>
+        </div>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Meaning</th>
+                <th>Next action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {statusGuidance.map((s) => (
+                <tr key={s.status}>
+                  <td>
+                    <span className={`badge badge-${s.status}`}>
+                      <span />
+                      {s.label}
+                    </span>
+                  </td>
+                  <td>{s.meaning}</td>
+                  <td>{s.next}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="guide-questions">
+        <h2>Common questions</h2>
+        <details>
+          <summary>How do I remind someone?</summary>
+          <p>
+            Use the contact details on People and send a reminder through your
+            usual department channel. The app does not send reminders or
+            notification emails.
+          </p>
+        </details>
+        <details>
+          <summary>Can I change a completed record?</summary>
+          <p>
+            Completed records are read-only. Contact the department
+            administrator, who should follow the department's agreed correction
+            process. This version does not provide an amendment form.
+          </p>
+        </details>
+        <details>
+          <summary>Does the register include just the filtered rows?</summary>
+          <p>
+            No. Export register includes all students visible to your role for
+            the selected month, regardless of the search or status filter. Check
+            the month before exporting.
+          </p>
+        </details>
+        <details>
+          <summary>What if the app says the record changed?</summary>
+          <p>
+            Another window or user may have saved a change. Copy any unsaved
+            notes before selecting Refresh record, then review the current
+            version. Refreshing discards unsaved edits in the current window.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Does Complete mean visa compliance has been confirmed?
+          </summary>
+          <p>
+            Complete means that both signatures are saved on the same meeting
+            record. The department assesses engagement under its approved
+            monitoring plan. The app does not determine immigration status or
+            send reports to UKVI.
+          </p>
+        </details>
+      </section>
+      <div className="guide-boundary">
+        <Info size={18} />
+        <p>
+          Meeting records support the department's review.{" "}
+          <a
+            href="https://www.imperial.ac.uk/admin-services/student-records-and-data/for-staff/visa-compliance/engagement-monitoring/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Read Imperial's engagement monitoring guidance{" "}
+            <ExternalLink size={12} />
+          </a>
+        </p>
+      </div>
+    </div>
+  );
+}

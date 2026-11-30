@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowLeft,
@@ -30,14 +30,12 @@ import {
   AlertCircle,
   Save,
   Printer,
-  ExternalLink,
 } from "lucide-react";
 import type {
   ClientData,
   Command,
   Fields,
   Meeting,
-  Person,
   Role,
   SignatureInput,
   Status,
@@ -51,6 +49,9 @@ import {
   supervisorDeclaration,
 } from "../lib/domain";
 import { Modal, SignDialog, SignatureStamp } from "./signature";
+import RoleGuide from "./role-guide";
+import { roleNames, statusGuidance } from "../lib/guidance";
+import type { GuideAction } from "../lib/guidance";
 
 const statusText: Record<Status | "missing", string> = {
   complete: "Complete",
@@ -59,11 +60,7 @@ const statusText: Record<Status | "missing", string> = {
   returned: "Changes requested",
   missing: "Not started",
 };
-const roleLabels = {
-  admin: "Department",
-  supervisor: "Supervisor",
-  student: "Student",
-};
+const roleLabels = roleNames;
 const fmt = (date: string) =>
   date
     ? new Date(`${date.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-GB", {
@@ -137,7 +134,14 @@ export default function Workspace() {
       if (!r.ok) throw new Error(body.error);
       setAuth(false);
       setData(body);
-      setCycleId((c) => c || body.cycles[body.cycles.length - 1]?.id || "");
+      setCycleId(
+        (c) =>
+          c ||
+          body.cycles.find((month) => month.id === londonDate().slice(0, 7))
+            ?.id ||
+          body.cycles[body.cycles.length - 1]?.id ||
+          "",
+      );
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Unable to load the workspace.",
@@ -149,6 +153,9 @@ export default function Workspace() {
   useEffect(() => {
     void load(persona);
   }, [persona, load]);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [page, selected, persona]);
   useEffect(() => {
     if (!notice) return;
     const t = setTimeout(() => setNotice(""), 5500);
@@ -199,7 +206,7 @@ export default function Workspace() {
       dirty.current = false;
       setNotice(
         command.action === "submit"
-          ? "Signed and sent to your supervisor."
+          ? "Student signature saved. Your supervisor can now review the record."
           : command.action === "approve"
             ? "Both signatures saved. Your record is complete."
             : command.action === "return"
@@ -207,7 +214,7 @@ export default function Workspace() {
               : command.action === "cycle"
                 ? "Reporting month opened."
                 : command.action === "create"
-                  ? "Your meeting record is ready."
+                  ? "Draft created. Enter the meeting details below."
                   : "Draft saved to your workspace.",
       );
       return body as ClientData & { meetingId?: string };
@@ -242,6 +249,7 @@ export default function Workspace() {
         .toLowerCase()
         .includes(query.toLowerCase()) &&
       (filter === "all" ||
+        (filter === "attention" && meeting?.status !== "complete") ||
         (filter === "progress" &&
           ["draft", "returned"].includes(meeting?.status || "")) ||
         (meeting?.status || "missing") === filter),
@@ -300,6 +308,22 @@ export default function Workspace() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice("Monthly register exported. Discussion notes are excluded.");
   };
+  const guideAction = (action: GuideAction) => {
+    if (action === "month") {
+      setError("");
+      setCycleModal(true);
+    } else if (action === "export") exportCSV();
+    else if (action === "people") move("students");
+    else if (action === "start") void start();
+    else {
+      move("records");
+      if (action === "attention") setFilter("attention");
+      if (action === "queue") setFilter("awaiting");
+    }
+  };
+  const reviewQueue = meetings
+    .filter((m) => m.status === "awaiting")
+    .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
   if (auth)
     return (
       <div className="entry-page">
@@ -308,17 +332,15 @@ export default function Workspace() {
           <div className="entry-symbol">
             <Leaf size={32} />
           </div>
-          <span className="eyebrow">
-            A LITTLE LESS ADMIN. A LOT MORE RESEARCH.
-          </span>
+          <span className="eyebrow">SUPERVISORY MEETING RECORDS</span>
           <h1>
-            Your meetings.
+            Record and sign
             <br />
-            All in one place.
+            your meetings.
           </h1>
           <p>
-            Record a supervisory meeting, sign together, and keep a clear
-            history. No printing, scanning or uploading.
+            Students record the meeting, supervisors review and sign it, and
+            administrators monitor completion. Everything is saved online.
           </p>
           <a
             className="button"
@@ -330,7 +352,7 @@ export default function Workspace() {
           <small>Independent demonstration · Fictional student records</small>
         </div>
         <p className="entry-footer">
-          Built for a better Life Sciences workflow.
+          Contact Point for postgraduate supervision.
         </p>
       </div>
     );
@@ -356,10 +378,17 @@ export default function Workspace() {
               label: data?.person.role === "student" ? "My details" : "People",
               icon: Users,
             },
+            {
+              id: "help",
+              label:
+                data?.person.role === "admin" ? "Admin guide" : "User guide",
+              icon: BookOpen,
+            },
           ].map((item) => (
             <button
               key={item.id}
               aria-current={page === item.id && !selected ? "page" : undefined}
+              aria-label={item.label}
               onClick={() => move(item.id)}
             >
               <item.icon size={19} />
@@ -376,18 +405,19 @@ export default function Workspace() {
               <CheckCheck size={19} />
             </span>
             <p>
-              Less paperwork.
+              A shared meeting record.
               <br />
-              <strong>More time for research.</strong>
+              <strong>Student and supervisor signatures.</strong>
             </p>
             <span>
-              One form. Two signatures.
+              Save a draft, review the details,
               <br />
-              Everything in its place.
+              then sign the same version.
             </span>
           </div>
           <button className="help-button" onClick={() => move("help")}>
-            <CircleHelp size={18} /> How it works <ChevronRight size={15} />
+            <CircleHelp size={18} /> Read the user guide{" "}
+            <ChevronRight size={15} />
           </button>
           <div className="profile">
             <span className="avatar">
@@ -410,7 +440,7 @@ export default function Workspace() {
               {selected
                 ? "Meeting record"
                 : page === "help"
-                  ? "How it works"
+                  ? "User guide"
                   : "Engagement records"}
             </span>
           </div>
@@ -501,18 +531,23 @@ export default function Workspace() {
               }}
             />
           ) : data && page === "help" ? (
-            <Help />
+            <RoleGuide
+              role={data.person.role}
+              demo={data.demo}
+              month={cycle?.label}
+              onAction={guideAction}
+            />
           ) : data && page === "students" ? (
             <>
               <div className="page-heading">
                 <div>
-                  <span className="eyebrow">YOUR RESEARCH COMMUNITY</span>
+                  <span className="eyebrow">PEOPLE AND ASSIGNMENTS</span>
                   <h1>
                     {data.person.role === "student"
                       ? "My details"
                       : "People & supervision"}
                   </h1>
-                  <p>Everyone connected to your meeting records.</p>
+                  <p>Check names, contact details and assigned supervisors.</p>
                 </div>
               </div>
               <div className="people-grid">
@@ -553,26 +588,26 @@ export default function Workspace() {
                 <div>
                   <span className="eyebrow">
                     {data.person.role === "admin"
-                      ? "THE DEPARTMENT AT A GLANCE"
+                      ? "MONTHLY RECORD MANAGEMENT"
                       : data.person.role === "supervisor"
-                        ? "A LITTLE LESS ADMIN"
-                        : "YOUR RESEARCH, ON RECORD"}
+                        ? "SUPERVISOR REVIEW"
+                        : "STUDENT RECORD"}
                   </span>
                   <h1>
                     {page === "records"
                       ? "Meeting records"
                       : data.person.role === "admin"
-                        ? "Every meeting matters."
+                        ? "Department overview"
                         : data.person.role === "supervisor"
-                          ? `Hello, ${data.person.name}.`
-                          : `Hello, ${data.person.name.split(" ")[0]}.`}
+                          ? "Records to review"
+                          : "My meeting record"}
                   </h1>
                   <p>
                     {data.person.role === "admin"
-                      ? "A clear view of student engagement. Without the paperwork."
+                      ? "Choose a month, check progress and follow up on unfinished records."
                       : data.person.role === "supervisor"
                         ? "Review your students’ meetings and add your signature."
-                        : "Keep your progress recorded. We’ll take care of the paperwork."}
+                        : "Record your meeting and submit it for your supervisor to review."}
                   </p>
                 </div>
                 <div className="heading-actions">
@@ -597,20 +632,7 @@ export default function Workspace() {
                     </select>
                     <ChevronDown size={13} />
                   </label>
-                  {data.person.role === "student" ? (
-                    <button
-                      className="button"
-                      disabled={busy || !cycle}
-                      onClick={start}
-                    >
-                      {myRecord ? (
-                        <ClipboardList size={16} />
-                      ) : (
-                        <Plus size={17} />
-                      )}{" "}
-                      {myRecord ? "Open my record" : "Record a meeting"}
-                    </button>
-                  ) : (
+                  {data.person.role !== "student" && (
                     <button
                       className="button secondary"
                       onClick={exportCSV}
@@ -627,33 +649,137 @@ export default function Workspace() {
                     <PenLine size={27} />
                   </div>
                   <div>
-                    <span className="eyebrow">
-                      YOUR {cycle?.label.toUpperCase()} RECORD
-                    </span>
+                    <span className="eyebrow">YOUR NEXT STEP</span>
                     <h2>
-                      {myRecord?.status === "complete"
-                        ? "All signed. All sorted."
-                        : myRecord?.status === "awaiting"
-                          ? "Your supervisor has the next step."
-                          : "A few minutes. One less thing to do."}
+                      {!cycle
+                        ? "Ask the administrator to open a month"
+                        : myRecord?.status === "complete"
+                          ? "Your record is complete"
+                          : myRecord?.status === "awaiting"
+                            ? "Awaiting your supervisor’s review"
+                            : myRecord?.status === "returned"
+                              ? "Update the record using your supervisor’s feedback"
+                              : myRecord
+                                ? "Finish your draft and sign"
+                                : "Start your meeting record"}
                     </h2>
                     <p>
-                      {myRecord?.status === "complete"
-                        ? "Both signatures are saved with your meeting record."
-                        : "Add your meeting notes, sign online, and send to your supervisor."}
+                      {!cycle
+                        ? "A reporting month must be available before you can create a record."
+                        : myRecord?.status === "complete"
+                          ? "Both signatures are saved. No further signature is needed for this month."
+                          : myRecord?.status === "awaiting"
+                            ? "Your details are locked. The assigned supervisor can now sign or request a correction. No email is sent automatically."
+                            : myRecord?.status === "returned"
+                              ? "Read the change request, correct the details and sign the revised version."
+                              : "Enter the meeting details, save your draft, then select Sign & submit when you are ready."}
                     </p>
+                    {cycle && (
+                      <small>
+                        Reporting month: {cycle.label} · Due {fmt(cycle.due)}
+                      </small>
+                    )}
                   </div>
                   <button
                     className="button"
                     disabled={busy || !cycle}
                     onClick={start}
                   >
-                    {myRecord ? "View record" : "Let’s get started"}
+                    {myRecord ? "Open my record" : "Record a meeting"}
                     <ArrowRight size={17} />
                   </button>
                 </div>
               )}
-              {page === "overview" && (
+              {page === "overview" && data.person.role === "supervisor" && (
+                <div className="role-next-step">
+                  <div>
+                    <span className="eyebrow">YOUR NEXT STEP</span>
+                    <h2>
+                      {reviewQueue.length
+                        ? `${reviewQueue.length} ${reviewQueue.length === 1 ? "record needs" : "records need"} your review`
+                        : "No records are waiting for your signature"}
+                    </h2>
+                    <p>
+                      {reviewQueue.length
+                        ? "Review the meeting details, then sign or return the record with a correction request."
+                        : "Student-signed records will appear here. You can still check drafts and completed records below."}
+                    </p>
+                  </div>
+                  <button
+                    className="button"
+                    disabled={!reviewQueue.length}
+                    onClick={() => setSelected(reviewQueue[0].id)}
+                  >
+                    Review next record
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+              )}
+              {page === "overview" && data.person.role === "admin" && (
+                <section
+                  className="admin-routine"
+                  aria-label="Monthly administration steps"
+                >
+                  <div className="admin-routine-heading">
+                    <div>
+                      <span className="eyebrow">MONTHLY ROUTINE</span>
+                      <h2>Four steps to manage the month</h2>
+                    </div>
+                    <button
+                      className="text-button"
+                      onClick={() => move("help")}
+                    >
+                      Read the admin guide
+                      <ArrowRight size={14} />
+                    </button>
+                  </div>
+                  <div className="admin-routine-actions">
+                    {[
+                      {
+                        n: 1,
+                        title: "Check people",
+                        detail: "Names and supervisors",
+                        action: "people",
+                      },
+                      {
+                        n: 2,
+                        title: "Open a reporting month",
+                        detail: "Month and deadline",
+                        action: "month",
+                      },
+                      {
+                        n: 3,
+                        title: "View unfinished records",
+                        detail: "Who needs to act",
+                        action: "attention",
+                      },
+                      {
+                        n: 4,
+                        title: "Export register",
+                        detail: "Selected month, all students",
+                        action: "export",
+                      },
+                    ].map((item) => (
+                      <button
+                        key={item.n}
+                        disabled={
+                          !cycle &&
+                          ["attention", "export"].includes(item.action)
+                        }
+                        onClick={() => guideAction(item.action as GuideAction)}
+                      >
+                        <span>{item.n}</span>
+                        <div>
+                          <strong>{item.title}</strong>
+                          <small>{item.detail}</small>
+                        </div>
+                        <ChevronRight size={15} />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {page === "overview" && data.person.role !== "student" && (
                 <>
                   <div className="stats-grid">
                     {[
@@ -741,7 +867,7 @@ export default function Workspace() {
                 </>
               )}
               <div
-                className={`overview-grid ${page === "records" ? "full-width" : ""}`}
+                className={`overview-grid ${page === "records" || data.person.role === "student" ? "full-width" : ""}`}
               >
                 <section className="panel records-panel">
                   <div className="panel-heading">
@@ -755,8 +881,8 @@ export default function Workspace() {
                       </h2>
                       <p>
                         {data.person.role === "admin"
-                          ? "Spot what needs attention, at a glance."
-                          : "One shared record, from start to signature."}
+                          ? "Open a record to review its details, signatures and history."
+                          : "Check the status to see who needs to act next."}
                       </p>
                     </div>
                     <button
@@ -767,40 +893,43 @@ export default function Workspace() {
                       <RefreshCw size={16} />
                     </button>
                   </div>
-                  <div className="table-tools">
-                    <label className="search">
-                      <Search size={16} />
-                      <input
-                        placeholder="Find a student…"
-                        aria-label="Find a student"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                      />
-                      {query && (
-                        <button
-                          className="icon-button"
-                          aria-label="Clear search"
-                          onClick={() => setQuery("")}
-                        >
-                          <X size={14} />
-                        </button>
-                      )}
-                    </label>
-                    <select
-                      className="status-filter"
-                      aria-label="Filter records by status"
-                      value={filter}
-                      onChange={(e) => setFilter(e.target.value)}
-                    >
-                      <option value="all">All statuses</option>
-                      <option value="progress">In progress</option>
-                      {Object.entries(statusText).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  {data.person.role !== "student" && (
+                    <div className="table-tools">
+                      <label className="search">
+                        <Search size={16} />
+                        <input
+                          placeholder="Find a student…"
+                          aria-label="Find a student"
+                          value={query}
+                          onChange={(e) => setQuery(e.target.value)}
+                        />
+                        {query && (
+                          <button
+                            className="icon-button"
+                            aria-label="Clear search"
+                            onClick={() => setQuery("")}
+                          >
+                            <X size={14} />
+                          </button>
+                        )}
+                      </label>
+                      <select
+                        className="status-filter"
+                        aria-label="Filter records by status"
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                      >
+                        <option value="all">All statuses</option>
+                        <option value="attention">Unfinished records</option>
+                        <option value="progress">In progress</option>
+                        {Object.entries(statusText).map(([value, label]) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                   <div className="table-scroll">
                     <table>
                       <thead>
@@ -846,6 +975,11 @@ export default function Workspace() {
                             </td>
                             <td>
                               <Badge status={m?.status || "missing"} />
+                              <small className="next-owner">
+                                {m?.status === "complete"
+                                  ? "No signature outstanding"
+                                  : `Next action: ${statusGuidance.find((s) => s.status === (m?.status || "missing"))?.owner}`}
+                              </small>
                             </td>
                             <td>
                               {m ? (
@@ -903,7 +1037,7 @@ export default function Workspace() {
                     </span>
                   </div>
                 </section>
-                {page === "overview" && (
+                {page === "overview" && data.person.role !== "student" && (
                   <aside className="right-column">
                     <section className="cycle-card">
                       <div className="cycle-card-top">
@@ -950,7 +1084,7 @@ export default function Workspace() {
                           className="text-button"
                           onClick={() => setCycleModal(true)}
                         >
-                          <Plus size={15} /> Open another month
+                          <Plus size={15} /> Open a reporting month
                         </button>
                       )}
                     </section>
@@ -958,20 +1092,16 @@ export default function Workspace() {
                       <span className="note-icon">
                         <BookOpen size={19} />
                       </span>
-                      <h3>
-                        Research first.
-                        <br />
-                        Paperwork, simplified.
-                      </h3>
+                      <h3>Need help with a record?</h3>
                       <p>
-                        No attachments to find. No PDFs to chase. Just one clear
-                        record, signed together.
+                        Read the steps for your role, check what each status
+                        means, and find out how to handle corrections.
                       </p>
                       <button
                         className="text-button"
                         onClick={() => move("help")}
                       >
-                        See how it works <ArrowRight size={14} />
+                        Read the user guide <ArrowRight size={14} />
                       </button>
                     </section>
                   </aside>
@@ -1041,8 +1171,9 @@ function CycleDialog({
   return (
     <Modal title="Open a reporting month" onClose={onClose}>
       <p className="muted">
-        Each student can record one supervisory meeting for this month. Set the
-        date your department expects records.
+        Choose the month and the deadline for completed records. Each student
+        can create one record for that month. Tell participants the deadline
+        through your usual department channel; the app does not send an email.
       </p>
       <form
         onSubmit={(e) => {
@@ -1170,13 +1301,13 @@ function RecordEditor({
           <span className="eyebrow">SUPERVISORY MEETING REPORT</span>
           <h1>
             {editable
-              ? "A little progress, recorded."
+              ? "Record your supervisory meeting"
               : `${student.name}’s meeting`}
           </h1>
           <p>
             {editable
-              ? "Capture the conversation. Agree the next steps. Sign together."
-              : "The meeting, the next steps, and the people who confirmed it."}
+              ? "Complete the three sections below. Save your draft before leaving, or sign when the details are ready."
+              : "Review the meeting details, agreed next steps and signatures."}
           </p>
         </div>
         <Badge status={meeting.status} />
@@ -1208,14 +1339,22 @@ function RecordEditor({
           )}
         </div>
       )}
+      <nav
+        className="form-section-nav no-print"
+        aria-label="Meeting form sections"
+      >
+        <a href="#meeting-details">1. Meeting details</a>
+        <a href="#meeting-notes">2. Discussion and next steps</a>
+        <a href="#meeting-signatures">3. Review and sign</a>
+      </nav>
       <div className="record-layout">
         <form className="meeting-form" onSubmit={submit}>
-          <section className="form-section">
+          <section className="form-section" id="meeting-details">
             <div className="section-label">
               <span>01</span>
               <div>
                 <h2>The meeting</h2>
-                <p>A few details to put the conversation in context.</p>
+                <p>Check the participants, date and meeting format.</p>
               </div>
             </div>
             <div className="form-grid">
@@ -1282,12 +1421,12 @@ function RecordEditor({
               </div>
             )}
           </section>
-          <section className="form-section">
+          <section className="form-section" id="meeting-notes">
             <div className="section-label">
               <span>02</span>
               <div>
-                <h2>The conversation</h2>
-                <p>A useful record of progress, plans and support.</p>
+                <h2>Discussion and next steps</h2>
+                <p>Record the points discussed and any agreed actions.</p>
               </div>
             </div>
             <label className="field">
@@ -1338,12 +1477,15 @@ function RecordEditor({
               />
             </label>
           </section>
-          <section className="form-section">
+          <section className="form-section" id="meeting-signatures">
             <div className="section-label">
               <span>03</span>
               <div>
-                <h2>Signed, together.</h2>
-                <p>Two signatures on the same version of the record.</p>
+                <h2>Review and sign</h2>
+                <p>
+                  The student signs first. The assigned supervisor reviews and
+                  signs next.
+                </p>
               </div>
             </div>
             <div className="signature-grid">
@@ -1395,7 +1537,7 @@ function RecordEditor({
                   {busy ? "Saving…" : "Save draft"}
                 </button>
                 <button className="button" disabled={busy}>
-                  <PenLine size={16} /> Sign & send
+                  <PenLine size={16} /> Sign & submit
                 </button>
               </div>
             </div>
@@ -1594,103 +1736,12 @@ function RecordEditor({
                 Cancel
               </button>
               <button className="button" disabled={busy || !feedback.trim()}>
-                Send change request
+                Return to student
               </button>
             </div>
           </form>
         </Modal>
       )}
     </>
-  );
-}
-
-function Help() {
-  return (
-    <div className="help-page">
-      <span className="eyebrow">THE SHORT VERSION</span>
-      <h1>
-        A meeting. A record.
-        <br />
-        Two signatures.
-      </h1>
-      <p className="help-intro">
-        A simpler way to keep a shared record of postgraduate supervision,
-        designed around the Life Sciences meeting form.
-      </p>
-      <div className="help-steps">
-        {[
-          {
-            icon: ClipboardList,
-            label: "For students",
-            title: "Capture the conversation.",
-            text: "Choose the reporting month, enter the meeting details, add your notes and the next meeting date. Save a draft whenever you need.",
-          },
-          {
-            icon: PenLine,
-            label: "For supervisors",
-            title: "Review. Sign. Done.",
-            text: "Open a student’s submitted record. Request a correction or sign the same version with your typed name or a drawn signature.",
-          },
-          {
-            icon: LayoutDashboard,
-            label: "For the department",
-            title: "See the whole picture.",
-            text: "See completed, pending and missing records. Open reporting months, inspect the record history and export a monthly register.",
-          },
-        ].map((s) => (
-          <article className="help-step" key={s.label}>
-            <s.icon size={25} />
-            <span className="eyebrow">{s.label}</span>
-            <h2>{s.title}</h2>
-            <p>{s.text}</p>
-          </article>
-        ))}
-      </div>
-      <div className="help-info-grid">
-        <section className="panel help-info">
-          <h2>What happens to a signature?</h2>
-          <p>
-            Signing records your name, the time, your declaration and a
-            fingerprint of the meeting details. A supervisor signs the same
-            version. Signed content is locked.
-          </p>
-          <p>
-            If a supervisor requests a correction, the old signed version stays
-            in the history. The student updates the details and signs again.
-            Completed records are read-only.
-          </p>
-        </section>
-        <section className="panel help-info">
-          <h2>Built to support the department</h2>
-          <p>
-            This prototype records supervision. It does not decide visa
-            compliance, report to UKVI, or replace the department’s approved
-            monitoring plan.
-          </p>
-          <p>
-            The current demo uses fictional people and separate simulated roles.
-            It sends no emails. Department mode supports invited accounts with
-            assigned roles; university sign-in still needs institutional
-            integration.
-          </p>
-          <a
-            href="https://www.imperial.ac.uk/admin-services/student-records-and-data/for-staff/visa-compliance/engagement-monitoring/"
-            target="_blank"
-            rel="noreferrer"
-            className="text-button"
-          >
-            Imperial’s engagement monitoring guidance <ExternalLink size={14} />
-          </a>
-        </section>
-      </div>
-      <div className="help-callout">
-        <LockKeyhole size={22} />
-        <p>
-          <strong>No document uploads required.</strong> Meeting details and
-          signatures are stored as compact database records. Exports and
-          printing are available when needed.
-        </p>
-      </div>
-    </div>
   );
 }

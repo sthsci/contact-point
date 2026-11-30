@@ -1,4 +1,6 @@
-# Deployment and department pilot
+# Technical deployment and department pilot
+
+This guide is for the system operator who installs and maintains the app. Department administrators should use the [administrator guide](ADMIN_GUIDE.md) for the monthly routine. Students and supervisors can follow their [student guide](STUDENT_GUIDE.md) and [supervisor guide](SUPERVISOR_GUIDE.md).
 
 ## Supported hosting
 
@@ -12,7 +14,7 @@ Do not expose this Worker directly on an unprotected origin. It trusts identity 
 
 ## Demo mode
 
-No environment variable is necessary: demo mode is the default. Each stable visitor identity owns a separate `demo:<id>` workspace. The Student, Supervisor and Department buttons only select fictional personas within that visitor's sandbox.
+No environment variable is necessary: demo mode is the default. Each stable visitor identity owns a separate `demo:<id>` workspace. The Student, Supervisor and Administrator buttons only select fictional personas within that visitor's sandbox.
 
 The demo has no email delivery, notifications or automated UKVI reporting. Existing demo workspaces are not reset during deployments. Local data and hosted data are separate.
 

@@ -1,16 +1,30 @@
 # Contact Point
 
-**One form. Two signatures. No uploads.**
+**Online meeting records for students, supervisors and administrators.**
 
-Contact Point replaces the PDF–email–upload loop for postgraduate supervisory meeting records with a shared online form. Built as an independent demonstration for a Life Sciences department; it is **not an official Imperial College London service**.
+Contact Point records postgraduate supervisory meetings in a shared online form. Students enter the details and sign. Supervisors review the record and add their signature. Administrators track completion and export a monthly register.
 
-[Open the private demo](https://contact-point-life-sciences.elephes.chatgpt.site) · [Deployment guide](docs/DEPLOYMENT.md) · [Form mapping](docs/FORM_MAPPING.md) · [Pilot acceptance checks](docs/ACCEPTANCE.md)
+This is an independent Life Sciences prototype, not an official Imperial College London service.
+
+[Open the private demo](https://contact-point-life-sciences.elephes.chatgpt.site) · [Administrator guide](docs/ADMIN_GUIDE.md) · [Student guide](docs/STUDENT_GUIDE.md) · [Supervisor guide](docs/SUPERVISOR_GUIDE.md)
 
 The hosted demo is owner-private. Its three perspectives use fictional people in the owner's isolated sandbox. Other people cannot use that link until the owner explicitly shares the Site with them. The source repository is also private; sharing the Site and sharing this repository are separate actions.
 
+## Start with your role
+
+| Role | What to do | Instructions |
+| --- | --- | --- |
+| Student | Choose the month, complete the meeting details, save and sign. | [Student guide](docs/STUDENT_GUIDE.md) |
+| Supervisor | Open a record awaiting review, check it, then sign or request a correction. | [Supervisor guide](docs/SUPERVISOR_GUIDE.md) |
+| Administrator | Check people, open a reporting month, follow up on unfinished records and export the register. | [Administrator guide](docs/ADMIN_GUIDE.md) |
+
+The app includes the same numbered guides under **Admin guide** or **User guide**, with buttons that open each task. **Print guide** provides a copy for local training. Each record shows who needs to act next. The app does not send email reminders; follow-up uses the department's usual communication channel.
+
+The administrator's monthly routine uses the interface. Initial account setup and changes to supervisor assignments still require a system operator. See [technical deployment](docs/DEPLOYMENT.md), [form mapping](docs/FORM_MAPPING.md) and [pilot acceptance checks](docs/ACCEPTANCE.md).
+
 ## The workflow
 
-1. A student opens a reporting month, records the meeting and saves a draft.
+1. A student selects a reporting month, records the meeting and saves a draft.
 2. They type or draw their signature and confirm the declaration.
 3. Their assigned supervisor reviews the same record and either signs or requests a correction.
 4. After both signatures, the record is locked. The department can inspect it and export the monthly register.
@@ -19,8 +33,8 @@ A correction preserves the old signed snapshot and requires a new student signat
 
 ## What works
 
-- Department dashboard with completed, awaiting-supervisor, in-progress and missing records.
-- Student and supervisor views, scoped on the server.
+- Administrator dashboard with a four-step monthly routine and completed, awaiting-supervisor, in-progress and missing records.
+- Student and supervisor views with a clear next action and server-enforced access restrictions.
 - Meeting date, format, supervisors present, discussion, courses and next meeting date.
 - Typed and drawn electronic signatures, explicit declarations, server timestamps and content fingerprints.
 - Persistent drafts, signed snapshots and a readable record history.
@@ -45,7 +59,7 @@ npm run dev
 
 Open the Local URL printed by the server, normally `http://localhost:5173`, and select **Open your workspace**. Development sign-in is simulated on loopback only. The database lives in the ignored `.wrangler/state/` directory and survives restarts. `npm run db:local` is safe to rerun; it applies only pending migrations.
 
-Try **Student → Record a meeting → Save draft → Sign & send**, then **Supervisor → open the student's record → Review & sign**. Switch back to **Department** to see the completed record. The demo never sends email.
+Try **Student → Record a meeting → Save draft → Sign & submit**, then **Supervisor → open the student's record → Review & sign**. Switch back to **Administrator** to see the completed record. The demo never sends email.
 
 ## Check the application
 
@@ -78,6 +92,8 @@ React 19 and TypeScript, using the Next.js App Router API through Cloudflare Vin
 | Authenticated read/write API | `app/api/workspace/route.ts` |
 | Database schema and migrations | `db/schema.ts`, `drizzle/` |
 | Initial department provisioning | `scripts/provision.mjs` |
+| Shared guide wording | `lib/guidance.ts`, `app/role-guide.tsx` |
+| Generate the repository user guides | `scripts/write-guides.mjs` |
 
 Writes use a workspace version check and a transaction-specific token. D1 commits the workspace version and record update in one batch. A stale concurrent request receives `409` and cannot overwrite the winning change. Each record stores its own history; records do not share one large database cell. The UI loads the records visible to the current role, so pagination and term archiving are appropriate before large cohorts or multi-year operation.
 
