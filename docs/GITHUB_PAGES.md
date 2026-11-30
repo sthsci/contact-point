@@ -4,7 +4,7 @@ GitHub Pages publishes the project instructions as a static website. The applica
 
 ## Publication content
 
-`website/build.mjs` publishes an explicit list of reviewed documents: the README, the three role guides, technical deployment, this publication guide, acceptance checks and the form specification. It also publishes one local stylesheet. It does not copy the application build, `.env` files, local database, participant rosters, original PDF or private correspondence.
+`website/build.mjs` publishes an explicit list of reviewed documents: the README, the three role guides, data storage and protection, technical deployment, this publication guide, acceptance checks and the form specification. It also publishes one local stylesheet. It does not copy the application build, `.env` files, local database, participant rosters, original PDF or private correspondence. The published storage clearance table is a blank template; completed institutional assessments belong in approved internal storage.
 
 The [official GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) describes its static hosting model. Pages availability for private repositories depends on the GitHub plan. A public Pages website does not make a private source repository readable.
 

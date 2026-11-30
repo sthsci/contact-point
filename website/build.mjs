@@ -14,6 +14,7 @@ const pages = [
   ["docs/ADMIN_GUIDE.md", "administrator.html", "Administrator guide"],
   ["docs/STUDENT_GUIDE.md", "student.html", "Student guide"],
   ["docs/SUPERVISOR_GUIDE.md", "supervisor.html", "Supervisor guide"],
+  ["docs/DATA_STORAGE.md", "data-storage.html", "Data storage and protection"],
   ["docs/DEPLOYMENT.md", "deployment.html", "Technical deployment"],
   ["docs/GITHUB_PAGES.md", "github-pages.html", "Publish the documentation"],
   ["docs/ACCEPTANCE.md", "acceptance.html", "Acceptance checks"],

@@ -32,6 +32,10 @@ for (const [role, guide] of Object.entries(roleGuides)) {
         .join("\n"),
   );
   sections.push(
+    "## Data storage and access",
+    "Meeting records are saved in the application database. In local or remote evaluation, that database is on the computer or VM running the application. GitHub Pages holds the instructions only. The assigned supervisor and authorised departmental administrators can read the student's meeting content and signatures. See [data storage and protection](DATA_STORAGE.md) for locations, access controls, retention and the institutional clearance record. Exported or printed copies require separate protection in the department's approved storage.",
+  );
+  sections.push(
     "## Procedural questions",
     "**How are reminders issued?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.",
     "**How are completed records corrected?** Completed records are read-only. Contact the department administrator and follow the department's correction process. This version does not provide an amendment form.",

@@ -43,6 +43,10 @@ If the status is Changes requested, read the feedback, update the record and sig
 | Awaiting supervisor | The student has signed. The assigned supervisor has not yet signed. | Ask the assigned supervisor to review the record. |
 | Complete | Both signatures are retained on the same record version. | No further signature is needed. Include the record in the monthly review. |
 
+## Data storage and access
+
+Meeting records are saved in the application database. In local or remote evaluation, that database is on the computer or VM running the application. GitHub Pages holds the instructions only. The assigned supervisor and authorised departmental administrators can read the student's meeting content and signatures. See [data storage and protection](DATA_STORAGE.md) for locations, access controls, retention and the institutional clearance record. Exported or printed copies require separate protection in the department's approved storage.
+
 ## Procedural questions
 
 **How are reminders issued?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.

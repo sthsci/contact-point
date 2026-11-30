@@ -83,11 +83,17 @@ The provided sign-in is ChatGPT, not Imperial Microsoft Entra ID. Implement and 
 
 ## Storage and recovery
 
+Read [Data storage, protection and institutional clearance](DATA_STORAGE.md) before configuring a departmental environment. It records the storage locations, implemented controls and verification gaps, and provides an internal clearance template. No completed institutional clearance is included in this repository.
+
 `workspaces` holds the people directory, reporting cycles and concurrency version. `memberships` binds a stable identity to a person in a workspace. `records` contains one row per student per reporting month, with the fields, signatures and history. A unique index prevents duplicate monthly records. Signed snapshots preserve prior submitted content when corrections are requested.
 
 All write operations use parameterised SQL. The version update and record write run in a transactionally committed D1 batch, with the record write gated on that transaction's unique token. See [Cloudflare's D1 batch API](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch).
 
 Back up the database using the hosting provider's supported tools and test restoration before the pilot. The CSV register is a reporting convenience, **not a full backup**: it excludes discussion notes, drawn strokes and detailed history. Hosting-provider administrators retain database access. The application does not claim tamper-proof storage.
+
+Record the primary database location, any replicas, backup destinations and log locations. The D1 binding alone does not establish a country or jurisdiction. The local database files under `.wrangler/state/` are not encrypted by the application. For an approved VM, configure encrypted storage and backups, restrict operating-system and database access, and retain recovery evidence under the agreed ICT process.
+
+The application has no automatic retention or backup scheduler. Agree the retention, deletion and backup-expiry procedures before storing real records. Treat downloaded CSV files and printed or saved records as separate copies with their own access and retention requirements.
 
 A record is limited to 1.5 MB of JSON to leave room within database limits. The API request body is bounded, text lengths are checked, and signature strokes are restricted. For large cohorts, add server-side pagination and term archival; avoid loading multiple years of signed history in every dashboard request.
 

@@ -6,7 +6,7 @@ This application supports the documentation of postgraduate academic engagement 
 
 This is an independent Life Sciences prototype, not an official Imperial College London service.
 
-[Project documentation](https://sthsci.github.io/contact-point/) · [Administrator guide](docs/ADMIN_GUIDE.md) · [Student guide](docs/STUDENT_GUIDE.md) · [Supervisor guide](docs/SUPERVISOR_GUIDE.md)
+[Project documentation](https://sthsci.github.io/contact-point/) · [Administrator guide](docs/ADMIN_GUIDE.md) · [Student guide](docs/STUDENT_GUIDE.md) · [Supervisor guide](docs/SUPERVISOR_GUIDE.md) · [Data storage and protection](docs/DATA_STORAGE.md)
 
 ## Where the website and application run
 
@@ -167,6 +167,38 @@ For direct production deployment on an Imperial VM, ICT or a developer must firs
 4. **Administrator:** review unfinished records, contact the responsible participant, and export the register for the selected month.
 
 The full [administrator](docs/ADMIN_GUIDE.md), [student](docs/STUDENT_GUIDE.md) and [supervisor](docs/SUPERVISOR_GUIDE.md) guides explain the available buttons, statuses and correction procedure. Account creation and supervisor reassignment currently require the system operator. Reminder emails are not automated.
+
+## Data storage, protection and institutional clearance
+
+**This repository does not record Imperial clearance to store real student data. The current demonstration is for fictional records.** The department and ICT must document the chosen storage arrangement before a departmental service is used. The [data storage and protection guide](docs/DATA_STORAGE.md) provides the detailed controls and a clearance record to complete internally.
+
+### Where the data is stored
+
+| Environment or copy | Storage location | What is held there |
+| --- | --- | --- |
+| GitHub Pages | GitHub's static website hosting | Published instructions only; no application database or submitted meeting records |
+| Local evaluation | `.wrangler/state/` inside the project directory on the evaluator's computer | Local database containing fictional participants, meetings, signatures and history |
+| Remote VM evaluation | `.wrangler/state/` inside the project directory on the remote machine | The evaluation database; the SSH tunnel does not move its primary storage to the user's computer |
+| Existing hosted demonstration | Cloudflare D1, through the application's `DB` binding | Hosted participant details, meeting records, signatures and history; geographical jurisdiction has not been confirmed in this project |
+| Future departmental VM deployment | The database volume or managed database selected and recorded by ICT | Departmental records, once the required integrations and storage arrangements are approved; no production VM is configured by this repository |
+| CSV exports and printed or saved copies | The user's download folder, chosen storage location or printer | Copies outside the application's access controls; exports require separate protection |
+| Backups, snapshots and service logs | Locations selected by the operator or hosting provider | Separate copies and operational metadata; their locations, access and retention must also be recorded |
+
+The app stores names, student IDs, email addresses, supervisor assignments, meeting details, typed names or drawn signature strokes, signing times and record history. No passport or visa-document upload is provided. Submitted records are stored in the application database; GitHub Pages does not receive them. Hosting services may retain connection logs, which must be considered separately from meeting records.
+
+### Protections and their limits
+
+- **Application access:** department mode requires authenticated, operator-provisioned memberships. Students see their own records; supervisors see assigned students; administrators can read their department's records, including notes and signatures.
+- **Record integrity:** server-side validation, parameterised database queries and transactional version checks protect writes. Signed versions retain their declaration, identity, timestamp and content fingerprint. Completed records are read-only through the app; database operators retain privileged access.
+- **Hosted storage:** Cloudflare documents encryption at rest for D1 and encrypted Worker-to-D1 connections. These are provider-managed controls, not end-to-end encryption or evidence of Imperial approval. See [Cloudflare's D1 data-security documentation](https://developers.cloudflare.com/d1/reference/data-security/).
+- **Local and VM storage:** the application does not encrypt its local database files. ICT or the device operator must configure encrypted storage, restricted operating-system access and protected backups. An SSH tunnel protects the remote connection, not the stored database or downloaded CSV.
+- **Retention and recovery:** this version has no automatic deletion schedule or backup scheduler. The department must set retention periods and an authorised deletion process; the operator must configure and test recovery. A CSV register is not a full backup.
+
+The current hosted database's country, replication settings and backup arrangements have not been verified. A project name, Imperial domain or Cloudflare location hint does not establish UK-only storage. See the [location and encryption details](docs/DATA_STORAGE.md#location-and-encryption).
+
+### Recording institutional clearance
+
+Use Imperial's [Data Activity Risk-assessment Tool (DART) guidance](https://www.imperial.ac.uk/admin-services/governance/policies-and-guidance/data-assessments/) with the department's information governance contacts to complete the applicable assessment and DPIA process. Record the service owner, approved hosting locations, access permissions, encryption arrangements, retention, backups, privacy information and approval reference. Keep the completed record in approved internal storage, rather than this public documentation. A VM or domain request does not provide data-storage clearance.
 
 ## Publishing the instructions with GitHub Pages
 

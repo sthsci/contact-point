@@ -32,3 +32,15 @@
 12. Restore a database backup into a separate restricted environment and verify both signatures and signed snapshots.
 
 The demo's role switch demonstrates the workflow; it is not evidence that university identity integration has been tested. No institutional SSO or real student data was used during development.
+
+## Storage and protection checks before operational use
+
+- Complete the internal [storage clearance record](DATA_STORAGE.md#institutional-clearance-record) and record the authorised release decision.
+- Verify the primary database, replica, backup and log locations against the approved arrangement. Do not infer jurisdiction from a hostname or location hint.
+- Verify transport protection, storage and backup encryption, key responsibility and privileged account access on the actual deployment.
+- Confirm that students, supervisors and administrators understand which roles can read meeting notes and signatures.
+- Test record and identity API cache headers, account revocation, database restore and the agreed retention/deletion process. Record evidence of the result.
+- Check that database files, credentials, real rosters, exports and signed records are absent from Git and the public documentation build.
+- Store a test CSV in the approved location and confirm its access controls. Check the handling of downloaded, printed and backup copies separately from the application.
+
+These are operator acceptance tasks; they are not represented as completed by the application's unit tests.
