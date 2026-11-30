@@ -6,7 +6,7 @@ Academic engagement monitoring and supervisory meeting records.
 
 Submit one supervisory meeting record for each reporting month. The assigned supervisor reviews the version signed by the student.
 
-The demonstration environment contains fictional records. Sign in with ChatGPT and select a user role at the top of the page to review the procedure. In a departmental pilot, each participant uses an individually assigned account.
+Open the application address supplied by the department or follow the installation steps in the project overview. Local evaluation uses simulated sign-in; the optional hosted demonstration uses ChatGPT sign-in. In the demonstration, select a user role at the top of the application page. In a departmental pilot, each participant uses an individually assigned account. These instructions describe the application, not the documentation website.
 
 
 ## 1. Select the reporting month

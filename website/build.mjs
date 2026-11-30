@@ -1,0 +1,124 @@
+import { readFile, writeFile, mkdir, rm, copyFile } from "node:fs/promises";
+import { dirname, resolve, posix } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Marked } from "marked";
+
+const directory = dirname(fileURLToPath(import.meta.url));
+const root = resolve(directory, "..");
+const output = resolve(directory, "_site");
+const repository = "https://github.com/sthsci/contact-point";
+const applicationTitle = "International students visa compliance";
+// Only these reviewed documents are published. Never copy the checkout or build output.
+const pages = [
+  ["README.md", "index.html", "Overview and installation"],
+  ["docs/ADMIN_GUIDE.md", "administrator.html", "Administrator guide"],
+  ["docs/STUDENT_GUIDE.md", "student.html", "Student guide"],
+  ["docs/SUPERVISOR_GUIDE.md", "supervisor.html", "Supervisor guide"],
+  ["docs/DEPLOYMENT.md", "deployment.html", "Technical deployment"],
+  ["docs/GITHUB_PAGES.md", "github-pages.html", "Publish the documentation"],
+  ["docs/ACCEPTANCE.md", "acceptance.html", "Acceptance checks"],
+  ["docs/FORM_MAPPING.md", "form-mapping.html", "Form specification"],
+];
+const destinations = new Map(pages.map(([source, destination]) => [source, destination]));
+const escape = (text) => String(text).replace(/[&<>"']/g, (char) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+const baseSlug = (text) => text.toLowerCase().replace(/<[^>]*>/g, "")
+  .replace(/[^\p{L}\p{N}\s_-]/gu, "").trim().replace(/\s/g, "-");
+const builtPages = [];
+
+await rm(output, { recursive: true, force: true });
+await mkdir(output, { recursive: true });
+await copyFile(resolve(directory, "styles.css"), resolve(output, "styles.css"));
+await writeFile(resolve(output, ".nojekyll"), "");
+
+for (const [source, destination, label] of pages) {
+  const headings = [];
+  const ids = new Set();
+  const links = [];
+  const parser = new Marked({
+    gfm: true,
+    renderer: {
+      // Authored Markdown is trusted content, but raw HTML is deliberately disabled.
+      html({ text }) { return escape(text); },
+      heading({ tokens, depth }) {
+        const content = this.parser.parseInline(tokens);
+        const plain = content.replace(/<[^>]*>/g, "");
+        const base = baseSlug(plain);
+        let id = base;
+        for (let suffix = 1; ids.has(id); suffix++) id = `${base}-${suffix}`;
+        ids.add(id);
+        if (depth === 2) headings.push({ id, text: plain });
+        return `<h${depth} id="${escape(id)}">${content}</h${depth}>\n`;
+      },
+      link({ href, title, tokens }) {
+        let target = href;
+        if (!/^(https?:|mailto:|#)/i.test(href)) {
+          if (/^[a-z][a-z\d+.-]*:/i.test(href)) throw new Error(`Unsupported link scheme: ${href}`);
+          const [path, hash] = href.split("#");
+          const document = posix.normalize(posix.join(posix.dirname(source), path));
+          const route = destinations.get(document);
+          if (!route) throw new Error(`Document not in publication list: ${source} -> ${href}`);
+          target = route + (hash ? `#${hash}` : "");
+        }
+        links.push(target);
+        return `<a href="${escape(target)}"${title ? ` title="${escape(title)}"` : ""}>${this.parser.parseInline(tokens)}</a>`;
+      },
+      image() { throw new Error("Images require explicit publication review."); },
+    },
+  });
+  const markdown = await readFile(resolve(root, source), "utf8");
+  const body = parser.parse(markdown);
+  const navigation = pages.map(([, route, name]) =>
+    `<a href="${route}"${route === destination ? ' aria-current="page"' : ""}>${escape(name)}</a>`).join("\n");
+  const contents = headings.map(({ id, text }) => `<li><a href="#${escape(id)}">${text}</a></li>`).join("\n");
+  const html = `<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Installation, hosting and role guidance for the International students visa compliance prototype.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>${escape(label)} | ${applicationTitle}</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#document">Skip to the document</a>
+  <header class="masthead">
+    <div class="header-inner">
+      <p class="eyebrow">Life Sciences · Postgraduate research</p>
+      <a class="site-title" href="index.html">${applicationTitle}</a>
+      <p>Academic engagement monitoring and supervisory meeting records</p>
+      <span class="site-label">Project documentation</span>
+    </div>
+  </header>
+  <div class="page-layout">
+    <aside class="sidebar">
+      <nav aria-label="Documentation">${navigation}</nav>
+      <div class="source-note"><a href="${repository}">Application source on GitHub</a><p>The source repository is private. Request access from its owner to install the application.</p></div>
+    </aside>
+    <main id="document" tabindex="-1">
+      <div class="document-label">${escape(label)}</div>
+      <p class="document-notice">This website provides instructions. Student records and signatures are entered in a separately hosted application.</p>
+      <details class="contents"><summary>On this page</summary><ul>${contents}</ul></details>
+      <article>${body}</article>
+      <div class="document-source"><a href="${repository}/blob/main/${source}">View the source document on GitHub</a></div>
+    </main>
+  </div>
+  <footer><p>Independent prototype for Life Sciences. No official Imperial College London endorsement is claimed.</p><p>This documentation website contains no student records.</p></footer>
+</body>
+</html>`;
+  await writeFile(resolve(output, destination), html);
+  builtPages.push({ destination, ids, links });
+}
+
+// Fail the build if an internal page or section link would be broken.
+for (const page of builtPages) {
+  for (const link of page.links) {
+    if (/^(https?:|mailto:)/i.test(link)) continue;
+    const [route, hash] = link.split("#");
+    const target = builtPages.find((p) => p.destination === (route || page.destination));
+    if (!target || (hash && !target.ids.has(decodeURIComponent(hash))))
+      throw new Error(`Broken internal link: ${page.destination} -> ${link}`);
+  }
+}
+console.log(`Built and checked ${pages.length} documentation pages in ${output}`);

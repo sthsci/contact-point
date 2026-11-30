@@ -9,7 +9,7 @@ const files = {
   supervisor: "SUPERVISOR_GUIDE",
 };
 const context =
-  "The demonstration environment contains fictional records. Sign in with ChatGPT and select a user role at the top of the page to review the procedure. In a departmental pilot, each participant uses an individually assigned account.\n";
+  "Open the application address supplied by the department or follow the installation steps in the project overview. Local evaluation uses simulated sign-in; the optional hosted demonstration uses ChatGPT sign-in. In the demonstration, select a user role at the top of the application page. In a departmental pilot, each participant uses an individually assigned account. These instructions describe the application, not the documentation website.\n";
 for (const [role, guide] of Object.entries(roleGuides)) {
   const sections = [`# ${applicationTitle}`, `**${guide.title}**`, applicationSubtitle + ".", guide.intro, context];
   if (role === "admin")

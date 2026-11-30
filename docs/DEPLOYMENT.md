@@ -4,6 +4,26 @@ This guide is for the system operator who installs and maintains the app. Depart
 
 ## Supported hosting
 
+| Target | What is available in this repository |
+| --- | --- |
+| GitHub Pages | Public installation and user documentation; no application server or records |
+| Local machine | Fictional-data demonstration with simulated sign-in and a persistent local database |
+| Remote Linux machine or Imperial VM | The local demonstration accessed through an SSH tunnel; evaluation only |
+| Sites / Cloudflare Workers and D1 | The supplied production runtime and identity gateway integration |
+| Direct production installation on a conventional VM | Requires additional runtime, storage and authentication integrations |
+
+For commands to install locally or evaluate on a remote machine, see the [local installation](../README.md#local-installation-and-evaluation) and [remote VM evaluation](../README.md#remote-machine-or-vm-evaluation) sections. A development preview behind a reverse proxy is not a production deployment.
+
+## Imperial VM and domain requests
+
+The [VM request form supplied for this project](https://servicemgt.imperial.ac.uk/ask?id=sc_cat_item&sys_id=6df053171b3afc10d96ceb91b24bcb2d) may require Imperial sign-in. The accompanying ICT guidance places cost estimates at the bottom of the form. Confirm the current form and estimate with ICT; no price is assumed here.
+
+Once hosting arrangements are confirmed, an appropriate Imperial domain or subdomain can be requested through the usual Imperial approval process. Domain approval, VM allocation and permission to process student records are separate decisions. Do not request a public DNS record before agreeing the hosting arrangement.
+
+Before choosing a VM specification, give ICT the application architecture below and agree the expected cohort, usage, retention, identity integration, backups and support owner. No capacity benchmark has been established for this prototype.
+
+## Current hosted runtime
+
 The supplied source targets Sites hosting on Cloudflare Workers with D1. `.openai/hosting.json` identifies this demo Site and declares the `DB` binding. Sites applies the committed Drizzle migrations and provides authentication at its gateway. `npm run build` produces `dist/server/index.js`, client assets and deployment metadata.
 
 For the existing demo, update the source, run the checks, synchronise the exact commit to the Site's source repository, and deploy that saved version. GitHub is the user-owned source mirror; pushing to GitHub alone does not deploy the Site. GitHub Actions runs tests and a build.
@@ -11,6 +31,18 @@ For the existing demo, update the source, run the checks, synchronise the exact 
 For a separate installation, create a new Site and replace `project_id` using the Sites setup workflow. Do not reuse another owner's project ID. Keep the new Site private while configuring it. Hosting access, departmental membership and GitHub repository access are independent controls.
 
 Do not expose this Worker directly on an unprotected origin. It trusts identity headers injected by the Sites gateway. A different host needs a verified authentication integration that strips caller-supplied identity headers before supplying trusted identity. A custom domain alone does not add Imperial SSO.
+
+## Work required for production on an Imperial VM
+
+The following is an implementation specification for ICT or a developer, not a claim that a VM deployment is already available:
+
+1. **Server runtime:** replace or adapt the Cloudflare Worker entrypoint and `cloudflare:workers` bindings for a supported production runtime on the VM. The current `dist/server/index.js` is a Worker build, not a conventional Node HTTP server.
+2. **Persistent storage:** implement the D1 database operations against the chosen managed database, preserving parameterised queries, transactional writes, version checks, unique monthly records and signature history. Apply the schema migrations and test recovery.
+3. **Authentication:** integrate the approved Imperial identity provider. Verify authenticated identities at the server and map them to provisioned memberships. Do not accept identity headers supplied directly by a browser, or expose the demo role selector as an authorisation mechanism.
+4. **Network and process management:** configure an approved HTTPS endpoint, restrict the application origin, and run the service under an operator-managed process supervisor. Provide secret management, health monitoring and a documented update procedure.
+5. **Acceptance:** use separate student, supervisor and administrator accounts for the [acceptance checks](ACCEPTANCE.md), including attempts to access another student's records, concurrent edits, signed-version preservation and backup restoration.
+
+Only after these components are implemented and reviewed should the department publish its application URL. The SSH demonstration uses a simulated identity and cannot establish production role isolation. Adding `--host 0.0.0.0`, forwarding port 5173 publicly, or running `npm start` does not complete these integrations.
 
 ## Demo mode
 
