@@ -28,7 +28,7 @@ export default function RoleGuide({
     <div className="role-guide">
       <div className="page-heading">
         <div>
-          <span className="eyebrow">USING CONTACT POINT</span>
+          <span className="eyebrow">PROCEDURAL GUIDANCE</span>
           <h1>{guide.title}</h1>
           <p>{guide.intro}</p>
         </div>
@@ -55,7 +55,7 @@ export default function RoleGuide({
         <p>
           {view === role ? (
             <>
-              These buttons open the corresponding parts of your workspace.{" "}
+              The action buttons open the relevant section of the workspace.{" "}
               {month ? (
                 <>
                   Selected month: <strong>{month}</strong>.
@@ -76,7 +76,7 @@ export default function RoleGuide({
       </div>
       {view === "admin" && (
         <details className="guide-setup">
-          <summary>Before the first reporting month</summary>
+          <summary>Initial departmental setup</summary>
           <p>
             Ask the system operator to set up participant accounts, assign
             supervisors and check access. Confirm the department's reporting
@@ -103,7 +103,7 @@ export default function RoleGuide({
               <h2>{step.title}</h2>
               <p>{step.instruction}</p>
               <div className="guide-result">
-                <strong>What happens next</strong>
+                <strong>Expected outcome</strong>
                 <p>{step.result}</p>
               </div>
               {view === role && (
@@ -125,8 +125,8 @@ export default function RoleGuide({
       <section className="panel guide-status">
         <div className="panel-heading">
           <div>
-            <h2>What each status means</h2>
-            <p>Use the status to identify who needs to act.</p>
+            <h2>Record status and responsibilities</h2>
+            <p>Each status identifies the next required action.</p>
           </div>
         </div>
         <div className="table-scroll">
@@ -156,9 +156,9 @@ export default function RoleGuide({
         </div>
       </section>
       <section className="guide-questions">
-        <h2>Common questions</h2>
+        <h2>Procedural questions</h2>
         <details>
-          <summary>How do I remind someone?</summary>
+          <summary>How are reminders issued?</summary>
           <p>
             Use the contact details on People and send a reminder through your
             usual department channel. The app does not send reminders or
@@ -166,7 +166,7 @@ export default function RoleGuide({
           </p>
         </details>
         <details>
-          <summary>Can I change a completed record?</summary>
+          <summary>How are completed records corrected?</summary>
           <p>
             Completed records are read-only. Contact the department
             administrator, who should follow the department's agreed correction
@@ -174,7 +174,7 @@ export default function RoleGuide({
           </p>
         </details>
         <details>
-          <summary>Does the register include just the filtered rows?</summary>
+          <summary>Which records are included in the register?</summary>
           <p>
             No. Export register includes all students visible to your role for
             the selected month, regardless of the search or status filter. Check
@@ -182,7 +182,7 @@ export default function RoleGuide({
           </p>
         </details>
         <details>
-          <summary>What if the app says the record changed?</summary>
+          <summary>How should a record version conflict be resolved?</summary>
           <p>
             Another window or user may have saved a change. Copy any unsaved
             notes before selecting Refresh record, then review the current
@@ -204,7 +204,7 @@ export default function RoleGuide({
       <div className="guide-boundary">
         <Info size={18} />
         <p>
-          Meeting records support the department's review.{" "}
+          Supervisory meeting records support departmental engagement monitoring.{" "}
           <a
             href="https://www.imperial.ac.uk/admin-services/student-records-and-data/for-staff/visa-compliance/engagement-monitoring/"
             target="_blank"

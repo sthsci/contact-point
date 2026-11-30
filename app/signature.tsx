@@ -105,7 +105,7 @@ export function Modal({
     >
       <div className="modal-top">
         <div>
-          <span className="eyebrow">CONTACT POINT</span>
+          <span className="eyebrow">ELECTRONIC DECLARATION</span>
           <h2>{title}</h2>
         </div>
         <button

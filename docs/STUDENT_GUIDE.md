@@ -1,53 +1,57 @@
-# Student guide
+# International students visa compliance
 
-Complete one record for each reporting month. Your assigned supervisor reviews the record after you sign it.
+**Student guide**
 
-The current demo uses fictional records. Sign in with ChatGPT and choose a perspective at the top of the page to try the workflow. In a departmental pilot, each person signs in to their own assigned account.
+Academic engagement monitoring and supervisory meeting records.
+
+Submit one supervisory meeting record for each reporting month. The assigned supervisor reviews the version signed by the student.
+
+The demonstration environment contains fictional records. Sign in with ChatGPT and select a user role at the top of the page to review the procedure. In a departmental pilot, each participant uses an individually assigned account.
 
 
-## 1. Choose the month and start your record
+## 1. Select the reporting month
 
 On Overview, choose the reporting month and select Record a meeting. If you have already started, select Open my record. Check your details and assigned supervisor.
 
-**What happens next:** A draft opens. If no month is available or your supervisor is wrong, contact the department administrator.
+**Expected outcome:** A draft record opens. Contact the department administrator if no reporting month is available or the supervisor assignment is incorrect.
 
 ## 2. Enter the meeting details
 
 Add the meeting date, format, supervisors present, discussion notes and next meeting date. Add any courses or training if relevant. Select Save draft before leaving if you are not ready to sign.
 
-**What happens next:** Select Save draft to keep changes without submitting. You can return later. The next meeting date must follow the recorded meeting.
+**Expected outcome:** Select Save draft to keep changes without submitting. You can return later. The next meeting date must follow the recorded meeting.
 
-## 3. Check and sign
+## 3. Review and sign the record
 
 Review the details and select Sign & submit. Type your full name or draw your signature, confirm the declaration, then select Sign this record.
 
-**What happens next:** The status becomes Awaiting supervisor. The details are locked and appear in your supervisor's review list. The app does not send an email.
+**Expected outcome:** The status becomes Awaiting supervisor. The details are locked and appear in your supervisor's review list. The app does not send an email.
 
-## 4. Check the outcome
+## 4. Confirm the record status
 
 If the status is Changes requested, read the feedback, update the record and sign again. If the status is Complete, both signatures are saved and no further signature is needed.
 
-**What happens next:** Earlier signed versions remain in Record history. Contact the administrator if a completed record needs correction.
+**Expected outcome:** Earlier signed versions remain in Record history. Contact the administrator if a completed record needs correction.
 
-## What each status means
+## Record status and responsibilities
 
 | Status | Meaning | Next action |
 | --- | --- | --- |
 | Not started | The student has not created a record for the selected month. | Ask the student to start their record. |
-| Draft | The student has saved details but has not signed them. | Ask the student to finish and sign. |
+| Draft | The student has saved details but has not signed them. | Ask the student to complete and sign the record. |
 | Changes requested | The supervisor has asked the student to correct the record. | Ask the student to read the feedback, update the record and sign again. |
 | Awaiting supervisor | The student has signed. The assigned supervisor has not yet signed. | Ask the assigned supervisor to review the record. |
-| Complete | Both signatures are saved on the same version. | No further signature is needed. Include the record in the monthly review. |
+| Complete | Both signatures are retained on the same record version. | No further signature is needed. Include the record in the monthly review. |
 
-## Common questions
+## Procedural questions
 
-**How do I remind someone?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.
+**How are reminders issued?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.
 
-**Can I change a completed record?** Completed records are read-only. Contact the department administrator and follow the department's correction process. This version does not provide an amendment form.
+**How are completed records corrected?** Completed records are read-only. Contact the department administrator and follow the department's correction process. This version does not provide an amendment form.
 
 **What does Export register include?** It includes every student visible to your role for the selected month, regardless of search and status filters. The CSV contains names, student IDs, supervisors, meeting dates and formats, record status, next meeting dates, signing times and a content fingerprint. It excludes discussion notes, signature drawings and detailed history. It is a reporting extract, not a full backup.
 
-**What if the app says the record changed?** Another window or user may have saved a change. Copy any unsaved notes before selecting Refresh record. Refreshing discards unsaved edits in the current window. Review the latest version before continuing.
+**How should a record version conflict be resolved?** Another window or user may have saved a change. Copy any unsaved notes before selecting Refresh record. Refreshing discards unsaved edits in the current window. Review the latest version before continuing.
 
 **Does Complete mean visa compliance has been confirmed?** Complete means that both signatures are saved on the same meeting record. The department assesses engagement under its approved monitoring plan. The app does not determine immigration status or submit reports to UKVI.
 

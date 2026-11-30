@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { roleGuides, statusGuidance } from "../lib/guidance.ts";
+import { applicationTitle, applicationSubtitle } from "../lib/branding.ts";
 
 // Keep the step-by-step wording identical in the app and repository guides.
 const files = {
@@ -8,12 +9,12 @@ const files = {
   supervisor: "SUPERVISOR_GUIDE",
 };
 const context =
-  "The current demo uses fictional records. Sign in with ChatGPT and choose a perspective at the top of the page to try the workflow. In a departmental pilot, each person signs in to their own assigned account.\n";
+  "The demonstration environment contains fictional records. Sign in with ChatGPT and select a user role at the top of the page to review the procedure. In a departmental pilot, each participant uses an individually assigned account.\n";
 for (const [role, guide] of Object.entries(roleGuides)) {
-  const sections = [`# ${guide.title}`, guide.intro, context];
+  const sections = [`# ${applicationTitle}`, `**${guide.title}**`, applicationSubtitle + ".", guide.intro, context];
   if (role === "admin")
     sections.push(
-      "## Before the first reporting month",
+      "## Initial departmental setup",
       "Ask the system operator to create the participant accounts, assign supervisors and check access. Confirm the department's reporting dates, signature process and record retention arrangements before entering real student data. The People page lets you check the existing list. Adding accounts and changing assignments currently require the system operator.",
       "Once this setup is complete, the monthly routine below uses the app. Technical setup instructions are in the [deployment guide](DEPLOYMENT.md).",
     );
@@ -21,21 +22,21 @@ for (const [role, guide] of Object.entries(roleGuides)) {
     sections.push(
       `## ${i + 1}. ${step.title}`,
       step.instruction,
-      `**What happens next:** ${step.result}`,
+      `**Expected outcome:** ${step.result}`,
     );
   sections.push(
-    "## What each status means",
+    "## Record status and responsibilities",
     "| Status | Meaning | Next action |\n| --- | --- | --- |\n" +
       statusGuidance
         .map((s) => `| ${s.label} | ${s.meaning} | ${s.next} |`)
         .join("\n"),
   );
   sections.push(
-    "## Common questions",
-    "**How do I remind someone?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.",
-    "**Can I change a completed record?** Completed records are read-only. Contact the department administrator and follow the department's correction process. This version does not provide an amendment form.",
+    "## Procedural questions",
+    "**How are reminders issued?** Use the contact details on People and send a reminder through your usual department channel. The app does not send reminders or notification emails.",
+    "**How are completed records corrected?** Completed records are read-only. Contact the department administrator and follow the department's correction process. This version does not provide an amendment form.",
     "**What does Export register include?** It includes every student visible to your role for the selected month, regardless of search and status filters. The CSV contains names, student IDs, supervisors, meeting dates and formats, record status, next meeting dates, signing times and a content fingerprint. It excludes discussion notes, signature drawings and detailed history. It is a reporting extract, not a full backup.",
-    "**What if the app says the record changed?** Another window or user may have saved a change. Copy any unsaved notes before selecting Refresh record. Refreshing discards unsaved edits in the current window. Review the latest version before continuing.",
+    "**How should a record version conflict be resolved?** Another window or user may have saved a change. Copy any unsaved notes before selecting Refresh record. Refreshing discards unsaved edits in the current window. Review the latest version before continuing.",
     "**Does Complete mean visa compliance has been confirmed?** Complete means that both signatures are saved on the same meeting record. The department assesses engagement under its approved monitoring plan. The app does not determine immigration status or submit reports to UKVI.",
     "[Imperial's engagement monitoring guidance](https://www.imperial.ac.uk/admin-services/student-records-and-data/for-staff/visa-compliance/engagement-monitoring/) · [Return to the project overview](../README.md)",
   );

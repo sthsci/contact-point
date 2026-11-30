@@ -31,7 +31,7 @@ export const statusGuidance: {
     status: "draft",
     label: "Draft",
     meaning: "The student has saved details but has not signed them.",
-    next: "Ask the student to finish and sign.",
+    next: "Ask the student to complete and sign the record.",
     owner: "Student",
   },
   {
@@ -52,7 +52,7 @@ export const statusGuidance: {
   {
     status: "complete",
     label: "Complete",
-    meaning: "Both signatures are saved on the same version.",
+    meaning: "Both signatures are retained on the same record version.",
     next: "No further signature is needed. Include the record in the monthly review.",
     owner: "No signature outstanding",
   },
@@ -75,10 +75,10 @@ export const roleGuides: Record<
   admin: {
     title: "Administrator guide",
     intro:
-      "Use these steps for each reporting month. Students complete the meeting record, supervisors review it, and you monitor progress.",
+      "Apply this procedure for each reporting month. Students submit supervisory meeting records, supervisors review and countersign them, and administrators monitor completion.",
     steps: [
       {
-        title: "Check the people list",
+        title: "Review participant details",
         instruction:
           "Open People. Check each student's name, student ID and assigned supervisor. Ask the system operator to correct missing people or assignments before the month begins.",
         result:
@@ -89,18 +89,18 @@ export const roleGuides: Record<
       {
         title: "Open a reporting month",
         instruction:
-          "Select Open a reporting month. Choose the month and the date by which records are due, then select Open month. Tell students and supervisors the deadline through your usual department channel.",
+          "Select Open a reporting month. Choose the month and the date by which records are due, then select Open month. Communicate the deadline to students and supervisors through the established departmental channel.",
         result:
           "The new month appears in the month selector. Each student can create one record for that month. No email is sent automatically.",
         action: "month",
         button: "Open a reporting month",
       },
       {
-        title: "Follow up on unfinished records",
+        title: "Review outstanding records",
         instruction:
           "Select the month on Overview, then select View unfinished records. Check the status and the Next action label. Contact the student for Not started, Draft or Changes requested. Contact the assigned supervisor for Awaiting supervisor.",
         result:
-          "Each unfinished record has a named next step. Open the record to read feedback or its history when needed.",
+          "Each outstanding record identifies the responsible participant and next action. Consult the record for feedback and revision history.",
         action: "attention",
         button: "View unfinished records",
       },
@@ -118,14 +118,14 @@ export const roleGuides: Record<
   student: {
     title: "Student guide",
     intro:
-      "Complete one record for each reporting month. Your assigned supervisor reviews the record after you sign it.",
+      "Submit one supervisory meeting record for each reporting month. The assigned supervisor reviews the version signed by the student.",
     steps: [
       {
-        title: "Choose the month and start your record",
+        title: "Select the reporting month",
         instruction:
           "On Overview, choose the reporting month and select Record a meeting. If you have already started, select Open my record. Check your details and assigned supervisor.",
         result:
-          "A draft opens. If no month is available or your supervisor is wrong, contact the department administrator.",
+          "A draft record opens. Contact the department administrator if no reporting month is available or the supervisor assignment is incorrect.",
         action: "start",
         button: "Open my record",
       },
@@ -139,7 +139,7 @@ export const roleGuides: Record<
         button: "Continue my record",
       },
       {
-        title: "Check and sign",
+        title: "Review and sign the record",
         instruction:
           "Review the details and select Sign & submit. Type your full name or draw your signature, confirm the declaration, then select Sign this record.",
         result:
@@ -148,7 +148,7 @@ export const roleGuides: Record<
         button: "Review my record",
       },
       {
-        title: "Check the outcome",
+        title: "Confirm the record status",
         instruction:
           "If the status is Changes requested, read the feedback, update the record and sign again. If the status is Complete, both signatures are saved and no further signature is needed.",
         result:
@@ -161,7 +161,7 @@ export const roleGuides: Record<
   supervisor: {
     title: "Supervisor guide",
     intro:
-      "Review records for your assigned students. You can sign a student-signed record or return it with a specific correction request.",
+      "Review supervisory meeting records submitted by your assigned students. Countersign the student-signed version or return it with a specific correction request.",
     steps: [
       {
         title: "Open the review list",
@@ -173,7 +173,7 @@ export const roleGuides: Record<
         button: "View records to review",
       },
       {
-        title: "Check the meeting record",
+        title: "Review the meeting record",
         instruction:
           "Check the student, meeting date, format, discussion notes, training and next meeting date. Read the student's signature and any earlier feedback in Record history.",
         result:
@@ -191,7 +191,7 @@ export const roleGuides: Record<
         button: "Continue review",
       },
       {
-        title: "Check the final status",
+        title: "Confirm the final status",
         instruction:
           "After you sign, check that the status is Complete. If you returned a record, review it again when it reappears under Awaiting supervisor.",
         result:

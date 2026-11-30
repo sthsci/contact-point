@@ -1,8 +1,8 @@
-# Contact Point
+# International students visa compliance
 
-**Online meeting records for students, supervisors and administrators.**
+**Academic engagement monitoring and supervisory meeting records.**
 
-Contact Point records postgraduate supervisory meetings in a shared online form. Students enter the details and sign. Supervisors review the record and add their signature. Administrators track completion and export a monthly register.
+This application supports the documentation of postgraduate academic engagement through a shared supervisory meeting record. Students record the meeting and provide an electronic signature. Assigned supervisors review and countersign the same version. Departmental administrators monitor completion and export the monthly register.
 
 This is an independent Life Sciences prototype, not an official Imperial College London service.
 

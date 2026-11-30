@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { applicationTitle } from "../lib/branding";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Contact Point · Life Sciences",
+  title: applicationTitle,
   description:
-    "Online supervisory meeting records with student and supervisor signatures. Independent demonstration for Life Sciences.",
+    "Academic engagement monitoring through supervisory meeting records, student and supervisor signatures, and departmental reporting. Independent Life Sciences prototype.",
   robots: { index: false, follow: false },
   icons: { icon: "/favicon.svg" },
 };

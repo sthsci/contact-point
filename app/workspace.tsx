@@ -16,7 +16,6 @@ import {
   FileCheck2,
   Fingerprint,
   LayoutDashboard,
-  Leaf,
   LoaderCircle,
   LockKeyhole,
   Mail,
@@ -52,6 +51,7 @@ import { Modal, SignDialog, SignatureStamp } from "./signature";
 import RoleGuide from "./role-guide";
 import { roleNames, statusGuidance } from "../lib/guidance";
 import type { GuideAction } from "../lib/guidance";
+import { applicationTitle, applicationSubtitle } from "../lib/branding";
 
 const statusText: Record<Status | "missing", string> = {
   complete: "Complete",
@@ -87,14 +87,13 @@ function Badge({ status }: { status: Status | "missing" }) {
 }
 function Brand() {
   return (
-    <div className="brand">
-      <span className="brand-mark">
-        <i />
-        <i />
+    <div className="brand" aria-label={applicationTitle}>
+      <span className="brand-mark" aria-hidden="true">
+        <BookOpen size={23} strokeWidth={1.4} />
       </span>
-      <span>
-        contact<span className="brand-light">point</span>
-        <small>LIFE SCIENCES</small>
+      <span className="brand-title">
+        {applicationTitle}
+        <small>POSTGRADUATE RESEARCH</small>
       </span>
     </div>
   );
@@ -303,7 +302,7 @@ export default function Workspace() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `contact-point-${cycle?.id || "records"}.csv`;
+    a.download = `international-students-visa-compliance-${cycle?.id || "records"}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice("Monthly register exported. Discussion notes are excluded.");
@@ -330,17 +329,14 @@ export default function Workspace() {
         <Brand />
         <div className="entry-card">
           <div className="entry-symbol">
-            <Leaf size={32} />
+            <BookOpen size={32} strokeWidth={1.4} />
           </div>
-          <span className="eyebrow">SUPERVISORY MEETING RECORDS</span>
-          <h1>
-            Record and sign
-            <br />
-            your meetings.
-          </h1>
+          <span className="eyebrow">LIFE SCIENCES · POSTGRADUATE RESEARCH</span>
+          <h1>{applicationTitle}</h1>
           <p>
-            Students record the meeting, supervisors review and sign it, and
-            administrators monitor completion. Everything is saved online.
+            A departmental workspace for documenting academic engagement.
+            Students submit supervisory meeting records, supervisors review and
+            countersign them, and administrators monitor completion.
           </p>
           <a
             className="button"
@@ -352,7 +348,7 @@ export default function Workspace() {
           <small>Independent demonstration · Fictional student records</small>
         </div>
         <p className="entry-footer">
-          Contact Point for postgraduate supervision.
+          {applicationSubtitle}
         </p>
       </div>
     );
@@ -363,7 +359,7 @@ export default function Workspace() {
         <div className="workspace-label">DEPARTMENT WORKSPACE</div>
         <div className="department">
           <div className="department-icon">
-            <Leaf size={20} />
+            <BookOpen size={20} />
           </div>
           <div>
             Life Sciences<small>Postgraduate research</small>
@@ -405,12 +401,12 @@ export default function Workspace() {
               <CheckCheck size={19} />
             </span>
             <p>
-              A shared meeting record.
+              Academic engagement records
               <br />
-              <strong>Student and supervisor signatures.</strong>
+              <strong>Student and supervisor verification</strong>
             </p>
             <span>
-              Save a draft, review the details,
+              Record the meeting, review the details,
               <br />
               then sign the same version.
             </span>
@@ -421,10 +417,10 @@ export default function Workspace() {
           </button>
           <div className="profile">
             <span className="avatar">
-              {data ? initials(data.person.name) : "CP"}
+              {data ? initials(data.person.name) : "IS"}
             </span>
             <div>
-              {data?.person.name || "Contact Point"}
+              {data?.person.name || "Department workspace"}
               <small>
                 {data ? roleLabels[data.person.role] : "Loading workspace"}
               </small>
@@ -457,13 +453,18 @@ export default function Workspace() {
             </a>
           </div>
         </header>
+        <section className="academic-masthead" aria-label="Application title">
+          <p className="eyebrow">LIFE SCIENCES · POSTGRADUATE RESEARCH</p>
+          <p className="academic-title">{applicationTitle}</p>
+          <p className="academic-subtitle">{applicationSubtitle}</p>
+        </section>
         {data?.demo && (
           <div className="demo-bar">
             <div>
               <span className="demo-dot" />
-              <strong>Explore the demo</strong>
+              <strong>Demonstration environment</strong>
               <span className="demo-explainer">
-                Fictional records. Try all three perspectives.
+                Fictional records · Select a user role
               </span>
             </div>
             <div
@@ -604,10 +605,10 @@ export default function Workspace() {
                   </h1>
                   <p>
                     {data.person.role === "admin"
-                      ? "Choose a month, check progress and follow up on unfinished records."
+                      ? "Select the reporting month, review completion and follow up outstanding records."
                       : data.person.role === "supervisor"
-                        ? "Review your students’ meetings and add your signature."
-                        : "Record your meeting and submit it for your supervisor to review."}
+                        ? "Review supervisory meeting records for your assigned students and provide a countersignature."
+                        : "Document your supervisory meeting and submit the record for review."}
                   </p>
                 </div>
                 <div className="heading-actions">
@@ -649,7 +650,7 @@ export default function Workspace() {
                     <PenLine size={27} />
                   </div>
                   <div>
-                    <span className="eyebrow">YOUR NEXT STEP</span>
+                    <span className="eyebrow">REQUIRED ACTION</span>
                     <h2>
                       {!cycle
                         ? "Ask the administrator to open a month"
@@ -693,7 +694,7 @@ export default function Workspace() {
               {page === "overview" && data.person.role === "supervisor" && (
                 <div className="role-next-step">
                   <div>
-                    <span className="eyebrow">YOUR NEXT STEP</span>
+                    <span className="eyebrow">REQUIRED ACTION</span>
                     <h2>
                       {reviewQueue.length
                         ? `${reviewQueue.length} ${reviewQueue.length === 1 ? "record needs" : "records need"} your review`
@@ -722,14 +723,14 @@ export default function Workspace() {
                 >
                   <div className="admin-routine-heading">
                     <div>
-                      <span className="eyebrow">MONTHLY ROUTINE</span>
-                      <h2>Four steps to manage the month</h2>
+                      <span className="eyebrow">MONTHLY ADMINISTRATION</span>
+                      <h2>Monthly reporting procedure</h2>
                     </div>
                     <button
                       className="text-button"
                       onClick={() => move("help")}
                     >
-                      Read the admin guide
+                      Administrator guidance
                       <ArrowRight size={14} />
                     </button>
                   </div>
@@ -750,7 +751,7 @@ export default function Workspace() {
                       {
                         n: 3,
                         title: "View unfinished records",
-                        detail: "Who needs to act",
+                        detail: "Responsible participant",
                         action: "attention",
                       },
                       {
@@ -1110,8 +1111,8 @@ export default function Workspace() {
               <div className="page-footnote">
                 <ShieldCheck size={14} />
                 <span>
-                  Record status tracks completion of this workflow. Engagement
-                  decisions stay with the department.
+                  Record status documents completion of the submission process.
+                  Assessment of academic engagement remains with the department.
                 </span>
               </div>
             </>
@@ -1119,7 +1120,7 @@ export default function Workspace() {
         </main>
         <footer className="app-footer">
           <span>
-            Contact Point <span>·</span> Designed for Life Sciences
+            {applicationTitle}
           </span>
           <span>Independent prototype · Not an official Imperial service</span>
         </footer>

@@ -119,7 +119,7 @@ function failure(error: unknown) {
     return json({ error: error.message }, error.status);
   // Avoid logging request contents, signatures or research information.
   console.error(
-    "Contact Point request failed",
+    "Academic engagement workspace request failed",
     error instanceof Error ? error.name : "UnknownError",
   );
   return json(
