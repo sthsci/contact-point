@@ -47,6 +47,10 @@ If the status is Changes requested, read the feedback, update the record and sig
 
 Meeting records are saved in the application database. In local or remote evaluation, that database is on the computer or VM running the application. GitHub Pages holds the instructions only. The assigned supervisor and authorised departmental administrators can read the student's meeting content and signatures. See [data storage and protection](DATA_STORAGE.md) for locations, access controls, retention and the institutional clearance record. Exported or printed copies require separate protection in the department's approved storage.
 
+## Absence requests and printed forms
+
+Use Absence requests to create, review and record an absence. Students sign the request, the assigned supervisor approves it, and the administrator records it after confirming notification of the Visa Compliance Office. See the [absence procedure](ABSENCE_REQUESTS.md). Print record and Print request generate PDFs using the supplied forms; see [printing instructions](PRINTING.md).
+
 ## Procedural questions
 
 **How are reminders issued?** Administrators use Email participants to preview and issue notices through the configured Microsoft 365 mailbox. Students can use Share record link to contact their supervisor. The demonstration previews emails only. There is no scheduled reminder job. See [record links and Microsoft 365 email notices](EMAIL_AND_SHARING.md) for the procedure and ICT configuration.

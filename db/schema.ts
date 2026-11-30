@@ -84,3 +84,16 @@ export const emailDeliveries = sqliteTable(
     ),
   ],
 );
+
+export const absenceRequests = sqliteTable(
+  "absence_requests",
+  {
+    id: text("id").primaryKey(),
+    workspace: text("workspace").notNull(),
+    studentId: text("student_id").notNull(),
+    supervisorId: text("supervisor_id").notNull(),
+    revision: integer("revision").notNull(),
+    document: text("document").notNull(),
+  },
+  (table) => [index("absence_workspace").on(table.workspace)],
+);

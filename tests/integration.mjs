@@ -169,3 +169,26 @@ const savedCampaign = history.body.campaigns.find(c => c.id === campaign.body.ca
 assert.equal(savedCampaign.deliveries.length, preview.body.messages.length);
 assert.ok(savedCampaign.deliveries.every(d => d.status === "preview"));
 console.log("PASS: email authentication, administrator-only access, CSRF, fixed recipients, preview validation, request replay, cooldown and demo delivery prevention.");
+
+const absence = async (role, body, origin = base) => {
+  const response = await fetch(`${base}/api/absences?persona=${role}`, { method: body ? "POST" : "GET", headers: { Cookie: cookie, ...(body ? { Origin: origin, "Content-Type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const raw = await response.text(); let parsed;
+  try { parsed = JSON.parse(raw); } catch { parsed = { error: raw }; }
+  return { status: response.status, body: parsed };
+};
+assert.equal((await fetch(`${base}/api/absences`)).status, 401);
+assert.equal((await absence("student", { action: "create", requestId: crypto.randomUUID() }, "https://unrelated.example")).status, 403);
+assert.equal((await absence("admin", { action: "create", requestId: crypto.randomUUID() })).status, 403);
+const requestId=crypto.randomUUID();
+const newAbsence=await absence("student",{action:"create",requestId});assert.equal(newAbsence.status,200);
+assert.equal((await absence("student",{action:"create",requestId})).body.requestId,requestId);
+let a=newAbsence.body.requests.find(r=>r.id===requestId);
+const absenceFields={from:"2030-06-02",to:"2030-06-10",returnUnknown:false,daysRequested:1};
+const concurrent=await Promise.all([absence("student",{action:"save",id:a.id,revision:a.revision,fields:absenceFields}),absence("student",{action:"save",id:a.id,revision:a.revision,fields:absenceFields})]);assert.deepEqual(concurrent.map(r=>r.status).sort(),[200,409]);
+a=(await absence("student")).body.requests.find(r=>r.id===requestId);
+const as=await absence("student",{action:"submit",id:a.id,revision:a.revision,fields:absenceFields,signature:{name:student.person.name,method:"typed",consent:true}});assert.equal(as.status,200);a=as.body.requests.find(r=>r.id===requestId);assert.equal(a.fields.daysRequested,9);
+assert.equal((await absence("admin",{action:"approve",id:a.id,revision:a.revision,signature:{name:admin.person.name,method:"typed",consent:true}})).status,403);
+const ar=await absence("supervisor",{action:"approve",id:a.id,revision:a.revision,signature:{name:supervisor.person.name,method:"typed",consent:true}});assert.equal(ar.status,200);a=ar.body.requests.find(r=>r.id===requestId);
+assert.equal((await absence("admin",{action:"record",id:a.id,revision:a.revision,signature:{name:admin.person.name,method:"typed",consent:true}})).status,400);
+const completeAbsence=await absence("admin",{action:"record",id:a.id,revision:a.revision,signature:{name:admin.person.name,method:"typed",consent:true},notification:{confirmed:true,date:today,reference:"Fictional integration test only"}});assert.equal(completeAbsence.status,200);a=completeAbsence.body.requests.find(r=>r.id===requestId);assert.equal(a.status,"recorded");assert.equal(a.adminSignature.digest,a.studentSignature.digest);
+console.log("PASS: absence authentication, CSRF, role checks, idempotent creation, concurrent updates, inclusive days, all three signatures and explicit notification confirmation.");

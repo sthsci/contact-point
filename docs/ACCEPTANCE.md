@@ -56,3 +56,11 @@ These are operator acceptance tasks; they are not represented as completed by th
 - In an approved test deployment, configure a restricted sender with ICT. Issue a notice only to the approved test roster, confirm actual message receipt, inspect Sent Items and message trace, and verify mailbox scope. This live-mail acceptance has **not** been performed during development.
 - Pause and resume a test batch, cancel queued messages and simulate service failure. Check accepted messages are not retried, uncertain messages require review, and changing participant details cancels the affected queued message.
 - Include dispatch history, sender and recipient mailbox copies, credentials and mail-service metadata in the storage, access and retention review.
+
+## Absence and print acceptance
+
+- Check student, assigned supervisor and administrator transitions. Confirm that administrators cannot sign before supervisor approval or complete recording without an explicit notification confirmation. Test unrelated accounts and simultaneous writes.
+- Test unknown return dates, inclusive day counts, corrections, declines, withdrawal and amendment of a recorded request. Earlier signed versions must remain accessible in the history.
+- Compare a generated supervisory PDF against the supplied blank form at A4 size. Verify names, dates, both signature areas and every note. Check continuation pages for long entries and error handling for unsupported text.
+- Compare the absence PDF's fields and signature dates with the saved request. Unsigned areas must remain blank. Confirm that the supplied historical wording does not trigger an automatic email or external notification.
+- Check the supplied logo, blue palette, keyboard navigation and absence form on narrow and wide screens. Review the printed templates and the legacy absence wording with the department before operational use.

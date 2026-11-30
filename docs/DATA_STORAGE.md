@@ -11,6 +11,7 @@ This guide explains where the application stores information, which protections 
 | Participant directory | Names, email addresses, student IDs, programme details, roles and supervisor assignments |
 | Account membership | Stable authenticated identity linked to a participant and department |
 | Supervisory record | Reporting month, meeting date and format, supervisors present, discussion notes, training and next meeting date |
+| Absence requests | Requested dates, unknown-return indicator, calendar days or estimate, student name and CID, supervisor assignment, status, three signatures, notification confirmation, feedback and prior versions |
 | Electronic signatures | Typed name or drawn stroke coordinates, authenticated identity, participant ID, declaration, signing time and record digest |
 | Record history | Actions, times, responsible identities, correction feedback and earlier signed versions |
 | Email dispatch history | Approved batch, administrator name and identity, time, recipients, subject, body, queue state and provider outcome; no meeting notes or signatures |
@@ -32,6 +33,8 @@ Drawn signatures are stored as coordinates within the record, rather than upload
 | Printed records, saved PDFs and screenshots | The selected printer, device or file destination | These can include full meeting content and signatures. They remain accessible independently of the application. |
 | Backups and snapshots | The provider or operator's configured backup storage | Location, encryption, retention and restore permissions must be verified separately. A VM snapshot or device backup can copy the database. |
 | Logs and identity services | The relevant hosting, authentication and monitoring services | These may process identifiers and connection metadata. The operator must document their recipients, locations and retention. |
+
+Generated report and absence PDFs are created in browser memory from saved data and blank templates. Filled PDFs are not uploaded or persisted as extra server files. Downloads, print spools and paper copies require separate protection. The public application assets contain only the supplied blank templates, logo and print font.
 
 The application does not use browser local storage or IndexedDB as its record database. Unsaved edits remain in the page's memory; users must save their draft to persist it. Browser print, download and screen-capture functions can still create copies. Signing out or revoking an account does not remove copies already downloaded.
 
@@ -90,7 +93,7 @@ The record history is protected by application rules. It is not an external immu
 
 ## Retention, backups and deletion
 
-There is no default retention deadline or automatic deletion job. Records persist until an authorised operator removes them. The department must define the retention rule and legal or administrative holds, and ICT must implement the corresponding process. Retention decisions should cover drafts, completed records, signed history, email dispatch history, mailbox copies, exports, logs, replicas and backup expiry.
+There is no default retention deadline or automatic deletion job. Records persist until an authorised operator removes them. The department must define the retention rule and legal or administrative holds, and ICT must implement the corresponding process. Retention decisions should cover drafts, completed meeting and absence records, signed history, notification confirmations, email dispatch history, mailbox copies, exports, logs, replicas and backup expiry.
 
 The application does not schedule backups. Provider recovery features may be available, but their configuration and retention have not been verified for this demonstration. Record the backup frequency, recovery point and recovery time requirements, destination, encryption, access and restore-test result before operational use. Store recovery copies separately from the primary system according to the approved arrangement.
 

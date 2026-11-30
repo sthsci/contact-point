@@ -168,6 +168,14 @@ For direct production deployment on an Imperial VM, ICT or a developer must firs
 
 The full [administrator](docs/ADMIN_GUIDE.md), [student](docs/STUDENT_GUIDE.md) and [supervisor](docs/SUPERVISOR_GUIDE.md) guides explain the available buttons, statuses and correction procedure. Account creation and supervisor reassignment currently require the system operator. Administrators can initiate an email batch for students and supervisors; the app submits it while the email page remains open. There is no scheduled reminder job.
 
+## Absence requests and original-form printing
+
+**Absence requests** follows the supplied PGR form: student signature, assigned supervisor approval, then administrator recording and confirmation of notification to the Visa Compliance Office. Known dates use an inclusive calendar-day count; unknown return dates accept an estimate. Corrections and amendments retain earlier signed versions. [Absence procedure](docs/ABSENCE_REQUESTS.md).
+
+**Print record** generates a PDF using the supplied supervisory report's original A4 layout, logo, labels and signature boxes. **Print request** does the same for the absence form. Long entries use continuation pages instead of being truncated. Generated PDFs remain in the browser until downloaded or printed; no filled PDF is uploaded or stored on the server. [Printing instructions and template provenance](docs/PRINTING.md).
+
+The app and documentation display the supplied Imperial wordmark with its dark and light blue palette. The printed forms retain their original artwork. This remains an independent prototype.
+
 ## Data storage, protection and institutional clearance
 
 **This repository does not record Imperial clearance to store real student data. The current demonstration is for fictional records.** The department and ICT must document the chosen storage arrangement before a departmental service is used. The [data storage and protection guide](docs/DATA_STORAGE.md) provides the detailed controls and a clearance record to complete internally.
@@ -274,7 +282,7 @@ The supplied hosting uses Sign in with ChatGPT. Imperial Microsoft Entra ID/SSO 
 
 This is a working pilot implementation, not a declaration of UKVI compliance. It records supervision and signature history; it does not decide immigration status or submit reports to UKVI. [Imperial's engagement-monitoring guidance](https://www.imperial.ac.uk/admin-services/student-records-and-data/for-staff/visa-compliance/engagement-monitoring/) assigns monitoring responsibility to departments. The reporting month and deadline are workflow settings, not a hard-coded interpretation of visa rules.
 
-Before real student use, the department needs to approve the form, acceptable electronic-signature method, sign-in, record retention, access arrangements, hosting and support. Scheduled reminders, institutional SSO, multiple countersigning supervisors, retention/deletion tooling and a formal completed-record amendment process are not included. There is no billing integration. Microsoft 365 notices require an approved sender configured by ICT; the demo produces previews only.
+Before real student use, the department needs to approve the form, acceptable electronic-signature method, sign-in, record retention, access arrangements, hosting and support. Scheduled reminders, institutional SSO, multiple countersigning supervisors, retention/deletion tooling and a formal completed-meeting amendment process are not included. Recorded absence requests can be amended with renewed approval. There is no billing integration. Microsoft 365 notices require an approved sender configured by ICT; the demo produces previews only.
 
 Signatures are electronic acknowledgements with content fingerprints, not qualified or independently certified digital signatures. Database operators can modify stored data; the history is protected by application rules, not an external immutable ledger.
 
@@ -282,4 +290,4 @@ The original completed form and private email screenshot are **not** in this rep
 
 ## License
 
-MIT for application code. The bundled Sites runtime files retain their own license notices. Imperial names are used descriptively; no official logos or endorsement are claimed.
+MIT for application code. The bundled Sites runtime files retain their own license notices. The supplied Imperial logo and blank form templates retain their original rights and are excluded from the code licence. No institutional endorsement is claimed. The bundled Noto Sans font uses the SIL Open Font License.

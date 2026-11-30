@@ -121,7 +121,7 @@ export function validDate(s: unknown): s is string {
     new Date(s).toISOString().slice(0, 10) === s
   );
 }
-function bounded(
+export function bounded(
   value: unknown,
   label: string,
   max: number,
@@ -194,10 +194,11 @@ export async function digestRecord(meeting: Meeting): Promise<string> {
     .map((x) => x.toString(16).padStart(2, "0"))
     .join("");
 }
-async function sign(
+export async function signAcknowledgement(
   input: SignatureInput | undefined,
   session: Session,
-  meeting: Meeting,
+  digest: string,
+  declaration: string,
   now: Date,
 ): Promise<Signature> {
   if (!input || input.consent !== true)
@@ -258,12 +259,25 @@ async function sign(
     signedAt: now.toISOString(),
     personId: session.person.id,
     identity: session.identity,
-    digest: await digestRecord(meeting),
-    declaration:
-      session.person.role === "student"
-        ? studentDeclaration
-        : supervisorDeclaration,
+    digest,
+    declaration,
   };
+}
+async function sign(
+  input: SignatureInput | undefined,
+  session: Session,
+  meeting: Meeting,
+  now: Date,
+) {
+  return signAcknowledgement(
+    input,
+    session,
+    await digestRecord(meeting),
+    session.person.role === "student"
+      ? studentDeclaration
+      : supervisorDeclaration,
+    now,
+  );
 }
 export function scopeWorkspace(
   data: WorkspaceData,

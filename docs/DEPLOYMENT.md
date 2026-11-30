@@ -72,6 +72,12 @@ Membership and roster maintenance currently requires an operator. Remove the mem
 
 The provided sign-in is ChatGPT, not Imperial Microsoft Entra ID. Implement and review the university's approved sign-in path before institutional rollout. Do not simulate SSO with a name, email suffix or browser role selector.
 
+## Absence requests and print assets
+
+Apply the committed `0003_tiresome_sharon_carter.sql` migration before starting the updated application. The `absence_requests` table stores each request and its revision history, with optimistic concurrency checks on updates. Existing meeting records are preserved. Local evaluation applies migrations with `npm run db:local` after the build; Sites applies committed migrations during deployment.
+
+Deploy `public/templates/`, `public/fonts/` and `public/branding/` with the application assets. PDF generation runs in the browser. No Word installation or document-conversion server is required at runtime. The original templates were converted during development. See [printing supplied forms](PRINTING.md).
+
 ## Microsoft 365 notices
 
 See [record links and Microsoft 365 email notices](EMAIL_AND_SHARING.md) for the approved mailbox, runtime variables, server-only credentials, message preview, queue operation and recovery procedure. Apply the email schema migration before using the updated interface. Live sending is disabled by default and is always disabled in demo mode. Email configuration does not implement Imperial SSO.

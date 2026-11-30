@@ -130,6 +130,7 @@ export function SignDialog({
   onSign,
   onClose,
   error,
+  kind = "meeting",
 }: {
   name: string;
   declaration: string;
@@ -137,6 +138,7 @@ export function SignDialog({
   onSign: (signature: SignatureInput) => void;
   onClose: () => void;
   error: string;
+  kind?: "meeting" | "absence";
 }) {
   const [method, setMethod] = useState<"typed" | "drawn">("typed");
   const [fullName, setFullName] = useState("");
@@ -155,9 +157,12 @@ export function SignDialog({
     consent &&
     (method === "typed" || strokes.some((s) => s.length > 1));
   return (
-    <Modal title="Sign the meeting record" onClose={() => !busy && onClose()}>
+    <Modal
+      title={kind === "absence" ? "Sign the absence request" : "Sign the meeting record"}
+      onClose={() => !busy && onClose()}
+    >
       <p className="muted">
-        You are signing the current version of this record as{" "}
+        You are signing the current version of this {kind === "absence" ? "request" : "record"} as{" "}
         <strong>{name}</strong>.
       </p>
       <div className="segmented signature-tabs" aria-label="Signature method">
@@ -227,7 +232,7 @@ export function SignDialog({
               x2="496"
               y1="132"
               y2="132"
-              stroke="#cad9d4"
+              stroke="#d9e4ec"
               strokeDasharray="4 4"
             />
             {strokes.map((s, i) => (
@@ -235,7 +240,7 @@ export function SignDialog({
                 key={i}
                 points={s.map((p) => `${p[0] * 520},${p[1] * 160}`).join(" ")}
                 fill="none"
-                stroke="#123e43"
+                stroke="#17324a"
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -271,7 +276,7 @@ export function SignDialog({
           disabled={busy}
           onClick={onClose}
         >
-          Back to record
+          {kind === "absence" ? "Back to request" : "Back to record"}
         </button>
         <button
           type="button"
@@ -280,7 +285,7 @@ export function SignDialog({
           onClick={() => onSign({ name: fullName, method, strokes, consent })}
         >
           <PenLine size={16} />
-          {busy ? "Saving signature…" : "Sign this record"}
+          {busy ? "Saving signature…" : kind === "absence" ? "Sign this request" : "Sign this record"}
         </button>
       </div>
       <p className="fine-print">

@@ -27,3 +27,7 @@ The student signs the current revision after final validation. That locks the fi
 The SHA-256 digest includes record ID, student ID, supervisor ID, reporting month, revision and the ordered meeting fields. It excludes the signature itself so both signers can attest to the same content. Each signature separately records the authenticated identity, participant ID, name, method, time and declaration.
 
 History is append-only through ordinary application operations, but a database operator can change it. These are electronic acknowledgements, not externally notarised or qualified digital signatures. Departmental acceptance must be established before operational use.
+
+## Printed template and absence form
+
+The additional blank supervisory Word form is retained as a sanitised PDF template. Print record fills its original fields and signature areas, preserving the first-page layout. The supplied absence form provides a separate request workflow with student, supervisor and PGR administrator signatures. See [printing supplied forms](PRINTING.md) and [absence requests](ABSENCE_REQUESTS.md).

@@ -2,15 +2,17 @@
 import { useState } from "react";
 import { Check, Copy, Link2 } from "lucide-react";
 import { Modal } from "./signature";
-import { recordPath } from "../lib/links";
+import { recordPath, absencePath } from "../lib/links";
 export default function ShareRecord({
   id,
   demo,
   unsaved,
+  kind = "record",
 }: {
   id: string;
   demo: boolean;
   unsaved: boolean;
+  kind?: "record" | "absence";
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -21,25 +23,30 @@ export default function ShareRecord({
       <button
         className="text-button no-print"
         onClick={() => {
-          setUrl(window.location.origin + recordPath(id));
+          setUrl(
+            window.location.origin +
+              (kind === "absence" ? absencePath(id) : recordPath(id)),
+          );
           setCopied(false);
           setCopyError(false);
           setOpen(true);
         }}
       >
         <Link2 size={16} />
-        Share record link
+        {kind === "absence" ? "Share request link" : "Share record link"}
       </button>
       {open && (
         <Modal
-          title="Share record link"
+          title={
+            kind === "absence" ? "Share request link" : "Share record link"
+          }
           eyebrow="RECORD ACCESS"
           onClose={() => setOpen(false)}
         >
           <p className="muted">
             Copy this link and send it to your assigned supervisor or department
             administrator. They must sign in with an authorised account to open
-            the record.
+            the {kind === "absence" ? "request" : "record"}.
           </p>
           {demo && (
             <div className="email-notice">
@@ -55,12 +62,12 @@ export default function ShareRecord({
             </p>
           )}
           <label className="field">
-            Record link
+            {kind === "absence" ? "Request link" : "Record link"}
             <input readOnly value={url} onFocus={(e) => e.target.select()} />
           </label>
           <p className="fine-print">
             The link contains a record identifier only. It does not include
-            meeting notes, signatures or an access token.
+            personal details, signatures or an access token.
           </p>
           {copyError && (
             <p role="status">

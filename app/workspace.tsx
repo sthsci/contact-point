@@ -28,7 +28,6 @@ import {
   PenLine,
   AlertCircle,
   Save,
-  Printer,
 } from "lucide-react";
 import type {
   ClientData,
@@ -50,6 +49,8 @@ import {
 import { Modal, SignDialog, SignatureStamp } from "./signature";
 import RoleGuide from "./role-guide";
 import EmailPanel from "./email-panel";
+import AbsencePanel from "./absence-panel";
+import PrintForm from "./print-form";
 import ShareRecord from "./share-record";
 import { signInPath, monthPath } from "../lib/links";
 import { roleNames, statusGuidance } from "../lib/guidance";
@@ -91,9 +92,9 @@ function Badge({ status }: { status: Status | "missing" }) {
 function Brand() {
   return (
     <div className="brand" aria-label={applicationTitle}>
-      <span className="brand-mark" aria-hidden="true">
-        <BookOpen size={23} strokeWidth={1.4} />
-      </span>
+      {/* Supplied institutional wordmark, displayed without recolouring. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="imperial-logo" src="/branding/imperial-college-london.png" alt="Imperial College London" width="542" height="143" />
       <span className="brand-title">
         {applicationTitle}
         <small>POSTGRADUATE RESEARCH</small>
@@ -139,6 +140,7 @@ export default function Workspace() {
       const params = new URLSearchParams(window.location.search);
       const linkedId = params.get("record");
       const linkedMonth = params.get("month");
+      if (params.has("absence")) { setSelected(null); setPage("absences"); }
       const linkedRecord = linkedId ? body.meetings.find(m => m.id === linkedId) : undefined;
       if (linkedId) {
         if (linkedRecord) { setSelected(linkedRecord.id); setCycleId(linkedRecord.cycleId); }
@@ -387,6 +389,7 @@ export default function Workspace() {
           {[
             { id: "overview", label: "Overview", icon: LayoutDashboard },
             { id: "records", label: "Meeting records", icon: ClipboardList },
+            { id: "absences", label: "Absence requests", icon: CalendarDays },
             {
               id: "students",
               label: data?.person.role === "student" ? "My details" : "People",
@@ -456,7 +459,7 @@ export default function Workspace() {
                 ? "Meeting record"
                 : page === "help"
                   ? "User guide"
-                  : page === "email" ? "Email participants" : "Engagement records"}
+                  : page === "email" ? "Email participants" : page === "absences" ? "Absence requests" : "Engagement records"}
             </span>
           </div>
           <div className="topbar-right">
@@ -552,6 +555,8 @@ export default function Workspace() {
                 if (leave()) await load(persona);
               }}
             />
+          ) : data && page === "absences" ? (
+            <AbsencePanel data={data} persona={persona} onDirty={value => { dirty.current = value; }} />
           ) : data && page === "email" && data.person.role === "admin" ? (
             <EmailPanel cycles={data.cycles} cycleId={cycleId} onCycleChange={setCycleId} persona={persona} />
           ) : data && page === "help" ? (
@@ -1320,12 +1325,12 @@ function RecordEditor({
             {data.cycles.find((c) => c.id === meeting.cycleId)?.label}
           </span>
           <ShareRecord id={meeting.id} demo={data.demo} unsaved={isDirty}/>
-          <button
-            className="text-button no-print"
-            onClick={() => window.print()}
-          >
-            <Printer size={15} /> Print record
-          </button>
+          <PrintForm
+            key={`${meeting.id}-${meeting.revision}-${isDirty}`}
+            meeting={meeting}
+            student={student}
+            unsaved={isDirty}
+          />
         </div>
       </div>
       <div className="record-heading">

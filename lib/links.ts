@@ -10,3 +10,7 @@ export function signInPath(path: string, search: string) {
     path.startsWith("/") && !path.startsWith("//") ? path + search : "/";
   return `/signin-with-chatgpt?return_to=${encodeURIComponent(target)}`;
 }
+
+export function absencePath(id: string) {
+  return `/?absence=${encodeURIComponent(id)}`;
+}

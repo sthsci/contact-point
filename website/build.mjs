@@ -14,6 +14,8 @@ const pages = [
   ["docs/ADMIN_GUIDE.md", "administrator.html", "Administrator guide"],
   ["docs/STUDENT_GUIDE.md", "student.html", "Student guide"],
   ["docs/SUPERVISOR_GUIDE.md", "supervisor.html", "Supervisor guide"],
+  ["docs/ABSENCE_REQUESTS.md", "absence-requests.html", "Absence requests"],
+  ["docs/PRINTING.md", "printing.html", "Printing supplied forms"],
   ["docs/EMAIL_AND_SHARING.md", "email-and-sharing.html", "Record links and email"],
   ["docs/DATA_STORAGE.md", "data-storage.html", "Data storage and protection"],
   ["docs/DEPLOYMENT.md", "deployment.html", "Technical deployment"],
@@ -32,6 +34,7 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await copyFile(resolve(directory, "styles.css"), resolve(output, "styles.css"));
 await writeFile(resolve(output, ".nojekyll"), "");
+await copyFile(resolve(root, "public/branding/imperial-college-london.png"), resolve(output, "imperial-college-london.png"));
 
 for (const [source, destination, label] of pages) {
   const headings = [];
@@ -87,6 +90,7 @@ for (const [source, destination, label] of pages) {
   <a class="skip-link" href="#document">Skip to the document</a>
   <header class="masthead">
     <div class="header-inner">
+      <img class="institution-logo" src="imperial-college-london.png" alt="Imperial College London" width="542" height="143">
       <p class="eyebrow">Life Sciences · Postgraduate research</p>
       <a class="site-title" href="index.html">${applicationTitle}</a>
       <p>Academic engagement monitoring and supervisory meeting records</p>

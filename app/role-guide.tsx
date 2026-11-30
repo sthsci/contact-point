@@ -156,6 +156,28 @@ export default function RoleGuide({
         </div>
       </section>
       <section className="guide-questions">
+        <h2>Absence requests and printing</h2>
+        <p>
+          Open Absence requests from the navigation. Students enter their dates
+          and sign the request. The assigned supervisor reviews and signs it.
+          The administrator then records the request after confirming that the
+          Visa Compliance Office has been notified through the department’s
+          agreed procedure. Recording the request does not send that notification.
+        </p>
+        <p>
+          If a return date is unknown, select the corresponding option and enter
+          an estimated number of days. A recorded request can be amended by the
+          student; the previous signed version remains in its history and the
+          amended request requires fresh signatures.
+        </p>
+        <p>
+          Save any changes before selecting Print record or Print request. The
+          application fills the supplied form template and opens a PDF in a new
+          tab. Use the PDF viewer to print it on A4 paper at actual size. Longer
+          entries appear in full on continuation pages.
+        </p>
+      </section>
+      <section className="guide-questions">
         <h2>Procedural questions</h2>
         <details>
           <summary>How are reminders issued?</summary>
@@ -169,15 +191,15 @@ export default function RoleGuide({
         <details>
           <summary>How are completed records corrected?</summary>
           <p>
-            Completed records are read-only. Contact the department
+            Completed meeting records are read-only. Contact the department
             administrator, who should follow the department’s agreed correction
-            process. This version does not provide an amendment form.
+            process. Absence requests have a separate Amend request action.
           </p>
         </details>
         <details>
           <summary>Which records are included in the register?</summary>
           <p>
-            No. Export register includes all students visible to your role for
+            Export register includes all students visible to your role for
             the selected month, regardless of the search or status filter. Check
             the month before exporting.
           </p>
