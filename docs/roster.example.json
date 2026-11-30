@@ -1,0 +1,14 @@
+{
+  "workspace": "life-sciences-pilot",
+  "people": [
+    { "id": "team", "name": "Department Administrator", "role": "admin", "email": "team@example.test" },
+    { "id": "supervisor", "name": "Example Supervisor", "role": "supervisor", "email": "supervisor@example.test" },
+    { "id": "student", "name": "Example Student", "role": "student", "email": "student@example.test", "supervisorId": "supervisor", "cid": "EXAMPLE-001", "programme": "PhD · Life Sciences" }
+  ],
+  "memberships": [
+    { "identity": "REPLACE_ADMIN_ID", "personId": "team" },
+    { "identity": "REPLACE_SUPERVISOR_ID", "personId": "supervisor" },
+    { "identity": "REPLACE_STUDENT_ID", "personId": "student" }
+  ],
+  "cycles": []
+}
