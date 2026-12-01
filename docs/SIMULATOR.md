@@ -30,4 +30,6 @@ Select **Administrator → Email participants**. Choose a reporting month and no
 
 **Student rights** contains links to UK legislation and official guidance. The section is available in each role. **Share record link** and **Share request link** demonstrate the sharing control. A simulator link does not transfer the tab’s records to another person or preserve them after refresh.
 
+Follow the [interactive installation guide](https://sthsci.github.io/contact-point/installation.html) for a visual route through local setup, VM evaluation and departmental preparation. It provides copyable commands, expected results and a printable checklist.
+
 For departmental adoption, installation, service responsibilities and the differences between simulation and real operation, read the [DoLS operating guide in the README](../README.md).

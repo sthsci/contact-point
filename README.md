@@ -8,17 +8,58 @@ This README is the operating manual for a DoLS service owner, PGR administrator 
 
 This is an independent Life Sciences prototype, not an official Imperial College London service.
 
-[Open the interactive simulator](https://sthsci.github.io/contact-point/) · [Simulator walkthrough](docs/SIMULATOR.md) · [Administrator guide](docs/ADMIN_GUIDE.md) · [Student guide](docs/STUDENT_GUIDE.md) · [Supervisor guide](docs/SUPERVISOR_GUIDE.md) · [Data storage and protection](docs/DATA_STORAGE.md)
+[Open the interactive simulator](https://sthsci.github.io/contact-point/) · [Interactive installation guide](https://sthsci.github.io/contact-point/installation.html) · [Simulator walkthrough](docs/SIMULATOR.md) · [Administrator guide](docs/ADMIN_GUIDE.md) · [Student guide](docs/STUDENT_GUIDE.md) · [Supervisor guide](docs/SUPERVISOR_GUIDE.md) · [Data storage and protection](docs/DATA_STORAGE.md)
 
 ## Contents
 
-- [Hosting and simulator](#where-the-website-and-application-run)
+- [Choose an installation route](#choose-an-installation-route) and [hosting details](#where-the-website-and-application-run)
 - [DoLS responsibilities](#dols-service-responsibilities) and [adoption sequence](#a-practical-adoption-sequence-for-dols)
 - [Administrator procedure](#administrator-operating-procedure), [student and supervisor procedure](#student-and-supervisor-procedure), and [absence administration](#absence-administration-from-request-to-recording)
 - [Support and correction](#exceptions-support-and-correction), and [student rights](#international-students-rights-and-support)
 - [Local installation](#local-installation-and-evaluation), [remote evaluation](#remote-machine-or-vm-evaluation), [Imperial VM request](#requesting-an-imperial-vm-and-domain), and [production deployment](#departmental-production-deployment)
 - [Printing](#absence-requests-and-original-form-printing), [data protection and clearance](#data-storage-protection-and-institutional-clearance), and [service maintenance](#service-maintenance-and-handover)
 - [GitHub Pages publication](#publishing-the-simulator-with-github-pages), [troubleshooting](#installation-troubleshooting), [checks](#check-the-application), and [architecture](#architecture)
+
+## Choose an installation route
+
+**Students and supervisors use a browser. The evaluator or ICT operator installs the application.** Start with the public simulator if the department wants to assess the workflow. Install locally when an evaluator needs records to survive refresh and restart. Use the VM route when ICT needs to evaluate the application on a remote host.
+
+[**Open the interactive installation guide →**](https://sthsci.github.io/contact-point/installation.html#local)
+
+The guide shows one step at a time, including who performs it, which computer to use, copyable commands, the expected result and help for common errors. Choose a route, select any numbered step and tick completed steps as you work. **Print this route** prints all steps in the selected route. Progress stays in the current tab and is not a technical check or an approval record.
+
+| Your purpose | Start here | What you need | Result |
+| --- | --- | --- | --- |
+| See how students, supervisors and administrators use it | [Browser demonstration](https://sthsci.github.io/contact-point/installation.html#demo) | A current browser | Interactive fictional records; no installation |
+| Install on one computer | [Local setup](#local-installation-and-evaluation) | Repository access, Node.js 24 LTS, npm and Git | Working local evaluation with a persistent database |
+| Evaluate on a remote machine | [VM and SSH setup](#remote-machine-or-vm-evaluation) | The local prerequisites on the VM, plus approved SSH access | VM-hosted evaluation through a private tunnel |
+| Operate with a real departmental cohort | [Departmental deployment](#departmental-production-deployment) | DoLS service owner and ICT implementation | A separate, approved installation after the documented integration and acceptance work |
+
+```mermaid
+flowchart TD
+    A[Choose the purpose] --> B[Try the public simulator]
+    A --> C[Install on one computer]
+    A --> D[Evaluate on an Imperial VM]
+    A --> E[Prepare a department pilot]
+    B --> F[Browser only: fictional records]
+    C --> G[Clone → setup:local → start]
+    D --> H[Install on VM → start → SSH tunnel]
+    E --> I[ICT hosting and identity integration]
+    I --> J[Separate accounts and acceptance checks]
+```
+
+The README provides the full written procedure below. GitHub renders the diagram using its [supported Mermaid syntax](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams); the interactive controls are on the linked guide page.
+
+For an operator who already has the prerequisites and repository access, the local installation is:
+
+```sh
+git clone https://github.com/sthsci/contact-point.git
+cd contact-point
+npm run setup:local
+npm run dev -- --host 127.0.0.1 --strictPort
+```
+
+Then open **http://127.0.0.1:5173** and leave the terminal running. The [detailed local procedure](#local-installation-and-evaluation) explains each stage and how to check it.
 
 ## Where the website and application run
 
@@ -211,11 +252,15 @@ A correction preserves the old signed snapshot and requires a new student signat
 
 ## Local installation and evaluation
 
-These steps are for an evaluator or system operator. Departmental users should follow the role guides once an application address and account have been provided.
+**Who does this:** a DoLS evaluator or ICT operator. **Where:** one macOS or Linux computer, or a WSL2 Linux environment on Windows. **Outcome:** a working evaluation with fictional accounts, persistent local records and PDF generation. No cloud account, Word installation, Imperial SSO configuration or email credentials are needed for this route.
 
-### 1. Check the prerequisites
+### 1. Prepare the computer and repository access
 
-Install Git, Node.js 24 LTS or newer, and npm. Use macOS or Linux; on Windows, use a Linux environment such as WSL2. Confirm that the repository owner has granted access, then authenticate Git using your usual GitHub credentials. No cloud account is needed for the local demonstration.
+1. Obtain access to this private repository from its owner. Sign in to GitHub using your approved Git credential method. Never put an access token in the clone URL, README or a screenshot.
+2. Install **Node.js 24 LTS with npm** using the [official Node.js download instructions](https://nodejs.org/en/download) or ICT's approved software channel. CI uses Node.js 24; the setup command accepts version 24 or newer. Use the 24 LTS release for the documented evaluation.
+3. Install Git using the [official Git installation guidance](https://git-scm.com/downloads) or the approved institutional package source.
+4. Open Terminal on macOS or a Linux terminal. On Windows, follow [Microsoft's WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install), then install Node.js and Git **inside the Linux environment** and run the commands there. Native Windows installation is not the documented route. A managed device may require ICT to enable WSL or install software.
+5. Check the tools from that terminal:
 
 ```sh
 node --version
@@ -223,35 +268,96 @@ npm --version
 git --version
 ```
 
-### 2. Install and initialise the application
+**Expected result:** each command prints its version, and Node reports `v24.x.x` for the recommended route. If a command is missing, complete its installation and reopen the terminal before proceeding. Initial setup needs network access to GitHub and the package registry; ICT must configure any required proxy and certificates. Use a working directory you can write to without running npm as an administrator.
+
+### 2. Download the source
+
+Open a terminal in your chosen working folder and run:
 
 ```sh
 git clone https://github.com/sthsci/contact-point.git
 cd contact-point
-npm ci
-npm run build
-npm run db:local
+```
+
+**Expected result:** the folder contains `README.md`, `package.json`, `package-lock.json`, `app/`, `scripts/` and `drizzle/`. Keep using this project directory for subsequent commands. If GitHub reports `Repository not found`, check the authenticated account and repository access before retrying.
+
+If the operator supplies an approved source ZIP instead, extract it, enter the extracted project folder containing `package.json`, and continue below. A ZIP installation can be evaluated, but does not have Git history for `git pull`; obtain a new reviewed source package when updating it.
+
+### 3. Install, build and initialise the database
+
+Run:
+
+```sh
+npm run setup:local
+```
+
+The setup command carries out three stages in order:
+
+| Stage | Command run by setup | Expected result |
+| --- | --- | --- |
+| Install pinned packages | `npm run install:ci` | Dependencies from `package-lock.json` are installed, including build tools. This uses `npm ci` through the repository's installer. |
+| Build the application | `npm run build` | `dist/server/index.js`, the browser assets and database configuration are generated. |
+| Initialise or update the local database | `npm run db:local` | Pending migrations are applied to the database under `.wrangler/state/`. |
+
+**Expected result:** the terminal prints **Local setup complete** and the start command. Setup does not start the server, deploy a cloud service, send email or erase an existing local database. On a fresh checkout it creates the local schema; subsequent runs apply only pending migrations. Stop any running local application before running setup again, and back up evaluation data you need before an update.
+
+If a stage fails, setup stops and names it. Resolve the first error and then rerun setup, or run the three commands above individually in order. A failed package download is not a reason to delete the database. Do not disable TLS verification to bypass a proxy or certificate problem; ask ICT to configure the approved connection.
+
+### 4. Start the app and confirm that it works
+
+```sh
 npm run dev -- --host 127.0.0.1 --strictPort
 ```
 
-Run these commands in order. The build creates the database configuration used by `npm run db:local`. Keep the final command running while using the application.
+**Expected result:** the terminal prints a local URL and stays running. Leave that terminal open. In a browser on the same computer, open [http://127.0.0.1:5173](http://127.0.0.1:5173). Select **Open your workspace** if a welcome screen appears. The page shows the application title, supplied Imperial wordmark and role controls. Sign-in is simulated on loopback.
 
-### 3. Open and try the workflow
+Complete this first-use check:
 
-Open [the local application](http://127.0.0.1:5173) and select **Open your workspace** if prompted. The top of the page identifies the demonstration environment. Sign-in is simulated on loopback; the role buttons select fictional participants.
+1. Select **Administrator**. Open **People** and confirm the fictional directory. Choose the current reporting month, or use **Open a reporting month** if another cycle is needed.
+2. Select **Student**. Choose **Record a meeting** or **Open my record**. Enter a meeting date no later than today, a format, supervisors present, discussion and a later next meeting date. Courses are optional. **Save draft** preserves an unsigned entry.
+3. Choose **Sign & submit**, enter **Alex Morgan**, confirm the declaration and choose **Sign this record**. The status becomes **Awaiting supervisor**.
+4. Select **Supervisor**, open Alex's record and choose **Review & sign**. Enter **Dr Maya Patel** and confirm the declaration. The status becomes **Complete**.
+5. Select **Administrator**, check the completed record and try **Export register**. Open the record and choose **Print record** to generate the original-format PDF.
+6. Try **Absence requests** using the [absence procedure](docs/ABSENCE_REQUESTS.md). During evaluation, use a clearly fictional notification reference when demonstrating the administrative recording step. **Email participants** produces previews only.
+7. Refresh the browser and confirm that the saved record remains. This checks the local installation's persistence; the public simulator deliberately resets on refresh.
 
-1. Select **Administrator**. Check **People**, choose an available reporting month, or select **Open a reporting month** to create one.
-2. Select **Student**. Select **Record a meeting** or **Open my record**, complete the meeting details and save the draft. Select **Sign & submit**, type or draw a signature, confirm the declaration and select **Sign this record**.
-3. Select **Supervisor**. Open the student's record from the review list. Select **Review & sign** to countersign, or **Request a change** to return it with feedback.
-4. Return to **Administrator**. Check the status and select **Export register** for the selected month. A record is **Complete** when both signatures refer to the same version.
+If a sample record is already complete, open another reporting month before repeating the student workflow. Use fictional details and signatures throughout evaluation. Students and supervisors in an eventual departmental installation will use their own accounts and will not see demonstration role switching.
 
-If a sample record is already complete, open a new reporting month as Administrator before trying the student workflow. The demonstration does not send email. Use fictional information throughout evaluation.
+### 5. Stop, restart and update
 
-### 4. Stop, restart and retain the data
+To stop, press **Ctrl+C** in the server terminal. To reopen the installed application later, enter the same project folder and run only:
 
-Press **Ctrl+C** in the terminal to stop the server. Restart it from the project directory with `npm run dev -- --host 127.0.0.1 --strictPort`. The database is stored in the ignored `.wrangler/state/` directory and survives restarts. Removing that directory removes the local records. The CSV export is a reporting extract, not a full backup.
+```sh
+npm run dev -- --host 127.0.0.1 --strictPort
+```
 
-After obtaining an updated source revision, run `npm ci`, `npm run build` and `npm run db:local` before restarting. The migration command applies only pending migrations. Retain a copy of the existing local state before an update if the evaluation records are needed.
+The local database is in `contact-point/.wrangler/state/` on this computer and survives restarts. Keep that directory to retain records. The build output in `dist/` can be regenerated; `.wrangler/state/` contains the data. CSV exports are reporting extracts, not database backups.
+
+Before updating a Git clone, stop the application and use the approved backup method for the local state if its records are needed. Check for local changes:
+
+```sh
+git status --short
+```
+
+If this lists changes, have the operator review and preserve them before updating. For a clean clone:
+
+```sh
+git pull --ff-only
+npm run setup:local
+npm run dev -- --host 127.0.0.1 --strictPort
+```
+
+Check that a saved record and its signatures are still readable after the update. A failed source update should be resolved by the operator; do not use a destructive reset as an installation shortcut. The [maintenance procedure](#service-maintenance-and-handover) covers deployment changes and recovery beyond local evaluation.
+
+### What the installation creates
+
+| Location | Purpose | Operator action |
+| --- | --- | --- |
+| `node_modules/` | Installed dependency packages | Recreated by the pinned-package installer; keep out of Git. |
+| `dist/` | Compiled application and Worker configuration | Rebuilt by `npm run build`; it is not a conventional VM production server. |
+| `.wrangler/state/` | Persistent local evaluation database | Protect and back up if needed; removing it removes local records. |
+| `.sites-runtime/` | Ignored local tooling configuration and logs | Keep out of Git and review logs before sharing them. |
+| Downloaded PDFs and CSVs | Copies generated by the evaluator | Stored in the chosen browser download location and managed separately. |
 
 ## Remote machine or VM evaluation
 
@@ -259,20 +365,21 @@ This procedure runs the existing demonstration on a remote Linux machine. It is 
 
 ### 1. Prepare the remote host
 
-Obtain SSH access, Node.js 24 LTS or newer, npm, Git and permission to clone this private repository. Connect using the hostname and username supplied by the system operator:
+Ask ICT for the VM hostname, username, approved SSH authentication method and any VPN requirement. Obtain Node.js 24 LTS, npm, Git and permission to clone this private repository on the VM. Connect using the hostname and username supplied by the system operator:
 
 ```sh
 ssh your-username@your-vm-hostname
 ```
 
-On the remote machine, run:
+In **Terminal A, now connected to the remote machine**, run:
 
 ```sh
+node --version
+npm --version
+git --version
 git clone https://github.com/sthsci/contact-point.git
 cd contact-point
-npm ci
-npm run build
-npm run db:local
+npm run setup:local
 npm run dev -- --host 127.0.0.1 --strictPort
 ```
 
@@ -280,15 +387,25 @@ Keep this terminal connected. The development server remains bound to the VM's l
 
 ### 2. Connect from your own computer
 
-Open a second terminal on your own computer. Replace the example username and hostname with the VM details:
+Open **Terminal B, a new terminal on your own computer**. Keep Terminal A running the app on the VM. Replace the example username and hostname with the VM details:
 
 ```sh
 ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:5173:127.0.0.1:5173 your-username@your-vm-hostname
 ```
 
-Leave the tunnel running and open [the local tunnel address](http://127.0.0.1:5173) in your browser. Follow the evaluation steps above. The application and its database now run on the remote machine. If local port 5173 is occupied, change only the first `5173` in the forwarding argument to `5174`, then browse to `http://127.0.0.1:5174`.
+**Expected result:** Terminal B stays open and may print nothing after authentication. This is normal for `ssh -N`. Leave the tunnel running and open [the local tunnel address](http://127.0.0.1:5173) in your browser. Follow the evaluation steps above. The application and its database now run on the remote machine. If local port 5173 is occupied, change only the first `5173` in the forwarding argument to `5174`, then browse to `http://127.0.0.1:5174`.
 
 Press **Ctrl+C** in the tunnel terminal to disconnect, and **Ctrl+C** in the remote application terminal to stop the server. No Imperial domain is needed for this evaluation route.
+
+```mermaid
+flowchart LR
+    B[Browser on your computer] --> T[Terminal B: SSH tunnel]
+    T --> A[Terminal A: application on VM]
+    A --> D[Database on VM: .wrangler/state]
+```
+
+**Where to check a problem:** a failed SSH login belongs to VM access; a failed `setup:local` belongs to installation on the VM; a tunnel bind error usually concerns the local port; a browser connection failure requires both terminals to remain open. Reconnect and restart the application if the SSH session hosting Terminal A ends. The next evaluation session needs the start command and tunnel again, not a fresh installation.
+
 
 ## Requesting an Imperial VM and domain
 
@@ -393,14 +510,19 @@ The public entry page is the working browser simulator, including signature form
 | Symptom | Action |
 | --- | --- |
 | GitHub reports `Repository not found` | Ask the repository owner for access and authenticate Git. The public simulator does not make the source repository public. |
-| Node version is below 24 | Install a supported Node version before running `npm ci`. |
-| Database configuration is missing | Run `npm run build`, then `npm run db:local`, from the project directory. |
+| Node version is below 24 | Install Node.js 24 LTS in the terminal environment you are using, then rerun the version checks. |
+| Setup stops at dependency installation | Read the first error; check registry access, proxy/certificate configuration and available disk space with ICT. Rerun setup after resolving it. |
+| `package.json` cannot be found | Enter the `contact-point` folder containing that file before running npm commands. |
+| Setup is being run in native Windows | Open WSL2 and install Node.js and Git inside that Linux environment. |
+| Database configuration is missing | Run `npm run setup:local` from the project directory, or complete its build and migration stages in order. |
 | The browser cannot connect | Check that the application command is still running. For remote evaluation, check the SSH tunnel and its printed errors. |
 | Port 5173 is already in use | Stop the other local preview, or use local port 5174 for the SSH tunnel as described above. |
 | No reporting month is available | In the demonstration, select Administrator and open a month. In department mode, contact the administrator. |
 | Sign-in or records fail on a public VM URL | The evaluation server is intentionally loopback-only. Use the SSH tunnel; a production VM requires the integrations described above. |
 
 ## Check the application
+
+The setup command was verified from a clean source copy on macOS on 1 December 2026, including dependency installation, the build, all local migrations and the database-backed integration checks. The SSH instructions describe remote evaluation; no Imperial VM has been provisioned or tested by this repository.
 
 ```sh
 npm run typecheck
@@ -430,6 +552,8 @@ React 19 and TypeScript, using the Next.js App Router API through Cloudflare Vin
 | Fictional starter records | `lib/seed.ts` |
 | Authenticated read/write API | `app/api/workspace/route.ts` |
 | Database schema and migrations | `db/schema.ts`, `drizzle/` |
+| Guided local setup | `scripts/setup-local.mjs` |
+| Interactive installation walkthrough | `website/setup/` |
 | Initial department provisioning | `scripts/provision.mjs` |
 | Shared guide wording | `lib/guidance.ts`, `app/role-guide.tsx` |
 | Generate the repository user guides | `scripts/write-guides.mjs` |

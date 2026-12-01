@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A step-by-step installation guide for DoLS and ICT: try the simulator, install locally, evaluate on an Imperial VM or plan a departmental pilot.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Installation guide | International students visa compliance</title>
+  <link rel="stylesheet" href="setup/guide.css">
+</head>
+<body>
+  <a class="skip-link" href="#guide">Skip to the installation steps</a>
+  <header>
+    <img src="branding/imperial-college-london.png" width="542" height="143" alt="Imperial College London">
+    <nav aria-label="Project"><a href="index.html">Open simulator</a><a href="https://github.com/sthsci/contact-point/blob/main/README.md">DoLS README</a></nav>
+  </header>
+  <main id="guide">
+    <div class="intro"><p class="eyebrow">International students visa compliance · DoLS / ICT</p><h1>From first look to installation</h1><p>Choose a route, then follow the numbered steps. Each step identifies the person, computer and result involved.</p></div>
+    <fieldset id="routes"><legend>What would you like to do?</legend>
+      <label><input type="radio" name="route" value="demo"><span><strong>Try the interface</strong><small>No installation</small></span></label>
+      <label><input type="radio" name="route" value="local" checked><span><strong>Install locally</strong><small>One computer · evaluation</small></span></label>
+      <label><input type="radio" name="route" value="vm"><span><strong>Evaluate on a VM</strong><small>Remote server · SSH tunnel</small></span></label>
+      <label><input type="radio" name="route" value="pilot"><span><strong>Plan a department pilot</strong><small>DoLS and ICT preparation</small></span></label>
+    </fieldset>
+    <section class="route-context" aria-labelledby="route-title"><div><h2 id="route-title"></h2><p id="route-description"></p></div><div class="map" id="route-map" aria-label="Where this route runs"></div><p class="storage" id="storage"></p></section>
+    <div class="guide-layout">
+      <aside aria-label="Installation progress"><p class="eyebrow">Your route</p><ol id="steps"></ol><div class="progress-label"><label for="progress">My progress</label><span id="progress-text"></span></div><progress id="progress" max="1" value="0"></progress><p class="small">Ticks record your own progress in this tab. They do not check or install software.</p><button id="print" type="button" class="secondary">Print this route</button></aside>
+      <section class="step-panel" aria-labelledby="step-title">
+        <div class="step-meta"><span id="step-number"></span><span id="step-owner"></span></div><h2 id="step-title"></h2><p class="where" id="step-where"></p><p id="step-instruction"></p>
+        <div id="command-box" hidden><div class="command-header"><span>Commands to run in your terminal</span><button id="copy" type="button">Copy commands</button></div><pre><code id="commands"></code></pre><p class="small">Copying does not run these commands. Read the step before pasting.</p></div>
+        <div class="expected"><h3>What you should see</h3><p id="expected"></p></div>
+        <details id="help"><summary>If this step does not work</summary><p id="help-text"></p></details>
+        <div class="links" id="step-links"></div>
+        <label class="done"><input type="checkbox" id="done">I have completed this step</label>
+        <div class="step-controls"><button type="button" id="previous" class="secondary">Previous</button><button type="button" id="next">Next step</button></div>
+        <p id="notice" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <section id="print-route" aria-label="All steps in the chosen route"></section>
+    <noscript><p>This interactive guide requires JavaScript. <a href="https://github.com/sthsci/contact-point/blob/main/README.md#local-installation-and-evaluation">The README includes every installation command and expected result.</a></p></noscript>
+  </main>
+  <footer><p>Independent prototype for Life Sciences. Use fictional records for evaluation. The README describes the work required for departmental operation.</p></footer>
+  <script type="module" src="setup/guide.js"></script>
+</body>
+</html>

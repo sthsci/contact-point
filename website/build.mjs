@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
 import { build } from "vite";
 import react from "@vitejs/plugin-react";
+import { routes as installationRoutes } from "./setup/routes.js";
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const root = resolve(directory, "..");
@@ -77,7 +78,7 @@ for (const [source, destination, label] of pages) {
   });
   const markdown = await readFile(resolve(root, source), "utf8");
   const body = parser.parse(markdown);
-  const navigation = `<a href="index.html">Open interactive simulator</a><a href="${repository}/blob/main/README.md">DoLS operating guide (README)</a>` + pages.map(([, route, name]) =>
+  const navigation = `<a href="index.html">Open interactive simulator</a><a href="installation.html">Interactive installation guide</a><a href="${repository}/blob/main/README.md">DoLS operating guide (README)</a>` + pages.map(([, route, name]) =>
     `<a href="${route}"${route === destination ? ' aria-current="page"' : ""}>${escape(name)}</a>`).join("\n");
   const contents = headings.map(({ id, text }) => `<li><a href="#${escape(id)}">${text}</a></li>`).join("\n");
   const html = `<!doctype html>
@@ -140,6 +141,21 @@ await build({
 });
 for (const asset of ["branding", "templates", "fonts"])
   await cp(resolve(root, "public", asset), resolve(output, asset), { recursive: true });
+await mkdir(resolve(output, "setup"), { recursive: true });
+await copyFile(resolve(directory, "setup/index.html"), resolve(output, "installation.html"));
+for (const asset of ["guide.css", "guide.js", "routes.js"])
+  await copyFile(resolve(directory, "setup", asset), resolve(output, "setup", asset));
+for (const route of Object.values(installationRoutes)) {
+  for (const step of route.steps) {
+    for (const [, link] of step.links || []) {
+      if (/^https?:\/\//.test(link)) continue;
+      const [file, anchor] = link.split("#");
+      if (!/^[a-z-]+\.html$/.test(file)) throw new Error(`Unexpected installation guide link: ${link}`);
+      const html = await readFile(resolve(output, file), "utf8");
+      if (anchor && !html.includes(`id="${anchor}"`)) throw new Error(`Broken installation guide anchor: ${link}`);
+    }
+  }
+}
 const entry = await readFile(resolve(output, "index.html"), "utf8");
 if (!entry.includes('type="module"') || entry.includes('src="/assets/')) throw new Error("Simulator must include a script and work under a repository subpath.");
-console.log(`Built the interactive simulator and checked ${pages.length} guides in ${output}`);
+console.log(`Built the simulator and installation walkthrough; checked ${pages.length} guides and ${Object.keys(installationRoutes).length} installation routes in ${output}`);
