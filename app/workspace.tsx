@@ -56,6 +56,8 @@ import { signInPath, monthPath } from "../lib/links";
 import { roleNames, statusGuidance } from "../lib/guidance";
 import type { GuideAction } from "../lib/guidance";
 import { applicationTitle, applicationSubtitle } from "../lib/branding";
+import { useClientRuntime } from "./client-runtime";
+import StudentRights from "./student-rights";
 
 const statusText: Record<Status | "missing", string> = {
   complete: "Complete",
@@ -90,11 +92,12 @@ function Badge({ status }: { status: Status | "missing" }) {
   );
 }
 function Brand() {
+  const runtime = useClientRuntime();
   return (
     <div className="brand" aria-label={applicationTitle}>
       {/* Supplied institutional wordmark, displayed without recolouring. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="imperial-logo" src="/branding/imperial-college-london.png" alt="Imperial College London" width="542" height="143" />
+      <img className="imperial-logo" src={runtime.path("/branding/imperial-college-london.png")} alt="Imperial College London" width="542" height="143" />
       <span className="brand-title">
         {applicationTitle}
         <small>POSTGRADUATE RESEARCH</small>
@@ -104,6 +107,7 @@ function Brand() {
 }
 
 export default function Workspace() {
+  const runtime = useClientRuntime();
   const [data, setData] = useState<ClientData | null>(null);
   const [persona, setPersona] = useState<Role>("admin");
   const [page, setPage] = useState("overview");
@@ -122,7 +126,7 @@ export default function Workspace() {
     setLoading(true);
     setError("");
     try {
-      const r = await fetch(`/api/workspace?persona=${role}`, {
+      const r = await runtime.request(`/api/workspace?persona=${role}`, {
         cache: "no-store",
       });
       const body = (await r.json()) as ClientData & {
@@ -164,7 +168,7 @@ export default function Workspace() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [runtime]);
   useEffect(() => {
     // The role determines which server-scoped workspace must be fetched.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -199,7 +203,7 @@ export default function Workspace() {
   const move = (next: string) => {
     if (!leave()) return;
     setSelected(null);
-    window.history.replaceState(null, "", cycleId ? monthPath(cycleId) : "/");
+    window.history.replaceState(null, "", runtime.path(cycleId ? monthPath(cycleId) : "/"));
     setPage(next);
     setQuery("");
     setFilter("all");
@@ -210,7 +214,7 @@ export default function Workspace() {
     setBusy(true);
     setError("");
     try {
-      const r = await fetch(`/api/workspace?persona=${persona}`, {
+      const r = await runtime.request(`/api/workspace?persona=${persona}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...command, version: data.version }),
@@ -390,6 +394,7 @@ export default function Workspace() {
             { id: "overview", label: "Overview", icon: LayoutDashboard },
             { id: "records", label: "Meeting records", icon: ClipboardList },
             { id: "absences", label: "Absence requests", icon: CalendarDays },
+            { id: "rights", label: "Student rights", icon: ShieldCheck },
             {
               id: "students",
               label: data?.person.role === "student" ? "My details" : "People",
@@ -459,13 +464,19 @@ export default function Workspace() {
                 ? "Meeting record"
                 : page === "help"
                   ? "User guide"
-                  : page === "email" ? "Email participants" : page === "absences" ? "Absence requests" : "Engagement records"}
+                  : page === "rights" ? "Student rights" : page === "email" ? "Email participants" : page === "absences" ? "Absence requests" : "Engagement records"}
             </span>
           </div>
           <div className="topbar-right">
             <span className="secure-label">
-              <LockKeyhole size={13} /> Private workspace
+              <LockKeyhole size={13} /> {runtime.simulator ? "Interactive simulator" : "Private workspace"}
             </span>
+            {runtime.simulator ? <>
+              <a className="text-button" href="https://github.com/sthsci/contact-point/blob/main/README.md" target="_blank" rel="noreferrer">DoLS README</a>
+              <button className="text-button" onClick={() => {
+                if (window.confirm("Reset the fictional simulator? This clears the changes made in this tab.")) runtime.reset?.();
+              }}>Reset demo</button>
+            </> : (
             <a
               href="/signout-with-chatgpt?return_to=/"
               target="_top"
@@ -473,6 +484,7 @@ export default function Workspace() {
             >
               Sign out
             </a>
+            )}
           </div>
         </header>
         <section className="academic-masthead" aria-label="Application title">
@@ -484,7 +496,7 @@ export default function Workspace() {
           <div className="demo-bar">
             <div>
               <span className="demo-dot" />
-              <strong>Demonstration environment</strong>
+              <strong>{runtime.simulator ? "Interactive simulator" : "Demonstration environment"}</strong>
               <span className="demo-explainer">
                 Fictional records · Select a user role
               </span>
@@ -501,7 +513,7 @@ export default function Workspace() {
                   onClick={() => {
                     if (!leave()) return;
                     setSelected(null);
-                    window.history.replaceState(null, "", cycleId ? monthPath(cycleId) : "/");
+                    window.history.replaceState(null, "", runtime.path(cycleId ? monthPath(cycleId) : "/"));
                     setPersona(role);
                     setPage("overview");
                     setFilter("all");
@@ -515,6 +527,17 @@ export default function Workspace() {
           </div>
         )}
         <main id="main" className="main-content">
+          {runtime.simulator && <details className="simulator-introduction" open={page === "overview" && !selected}>
+            <summary>Try the workflow · fictional data only</summary>
+            <p>Changes stay in this tab. Refreshing or Reset demo starts again. Email actions produce previews only. Use fictional details and signatures.</p>
+            <ol>
+              <li>Select Student, record a meeting, and sign as Alex Morgan.</li>
+              <li>Select Supervisor, open Alex’s record, and countersign as Dr Maya Patel.</li>
+              <li>Select Administrator to check completion, preview email notices and export the register.</li>
+              <li>Try Absence requests, print either original form, or explore Student rights.</li>
+            </ol>
+            <a href={runtime.path("/simulator-guide.html")} target="_blank" rel="noreferrer">Step-by-step simulator guide</a>
+          </details>}
           {error && !active && (
             <div className="error-banner" role="alert">
               <AlertCircle size={18} />
@@ -543,7 +566,7 @@ export default function Workspace() {
               onBack={() => {
                 if (leave()) {
                   setSelected(null);
-                  window.history.replaceState(null, "", monthPath(active.cycleId));
+                  window.history.replaceState(null, "", runtime.path(monthPath(active.cycleId)));
                   setError("");
                 }
               }}
@@ -555,6 +578,8 @@ export default function Workspace() {
                 if (leave()) await load(persona);
               }}
             />
+          ) : data && page === "rights" ? (
+            <StudentRights />
           ) : data && page === "absences" ? (
             <AbsencePanel data={data} persona={persona} onDirty={value => { dirty.current = value; }} />
           ) : data && page === "email" && data.person.role === "admin" ? (

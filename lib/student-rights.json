@@ -1,0 +1,72 @@
+{
+  "title": "International students’ rights",
+  "reviewed": "30 November 2026",
+  "intro": "International students can seek fair treatment, accessible services and protection of their personal information. These resources explain rights relevant to studying in England and using this application.",
+  "scope": "General information, not advice on an individual case. Rights, exceptions and immigration conditions depend on the circumstances. Check the current official sources or obtain qualified advice before acting.",
+  "sections": [
+    {
+      "id": "equality",
+      "title": "Equality and protection from discrimination",
+      "summary": "The Equality Act 2010 prohibits unlawful discrimination, harassment and victimisation in higher education within its scope. The protected characteristic of race includes nationality and ethnic or national origins.",
+      "action": "If you believe monitoring or another university process has treated you unfairly, record the relevant facts and use the university’s support or complaints procedure. A visa-monitoring requirement does not, by itself, establish that discrimination has occurred.",
+      "links": [
+        { "label": "Equality Act 2010, section 91: students", "url": "https://www.legislation.gov.uk/ukpga/2010/15/section/91" },
+        { "label": "Equality Act 2010, section 9: race", "url": "https://www.legislation.gov.uk/ukpga/2010/15/section/9" }
+      ]
+    },
+    {
+      "id": "adjustments",
+      "title": "Disability and reasonable adjustments",
+      "summary": "Higher education providers have duties to make reasonable adjustments for disabled students. Depending on the circumstances, these can concern practices, access to information, physical features or auxiliary aids.",
+      "action": "Tell the department or disability service if the form, signing method or submission process creates an accessibility barrier. Ask for an appropriate alternative. The application offers typed signatures as well as drawing; acceptance of a particular adjustment should be agreed with the department.",
+      "links": [
+        { "label": "Equality Act 2010, section 20: reasonable adjustments", "url": "https://www.legislation.gov.uk/ukpga/2010/15/section/20" },
+        { "label": "Equality Act 2010, section 91(9): education duty", "url": "https://www.legislation.gov.uk/ukpga/2010/15/section/91" }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Your information, access and correction",
+      "summary": "UK data protection law gives rights to information about how personal data is used, access to personal data and correction of inaccuracies. Other rights, including erasure, restriction and objection, have conditions and exceptions. A request for deletion does not automatically override a lawful retention requirement.",
+      "action": "Ask the university’s data protection contact for its privacy notice, access procedure or a correction. Identify the affected record and explain the inaccuracy. A locked form does not remove your ability to request correction. Raise unresolved data-handling concerns with the ICO through the official route.",
+      "links": [
+        { "label": "UK GDPR, Article 15: access", "url": "https://www.legislation.gov.uk/eur/2016/679/article/15" },
+        { "label": "UK GDPR, Article 16: rectification", "url": "https://www.legislation.gov.uk/eur/2016/679/article/16" },
+        { "label": "GOV.UK: data protection rights", "url": "https://www.gov.uk/data-protection" },
+        { "label": "GOV.UK: making a data protection complaint", "url": "https://www.gov.uk/data-protection/make-a-complaint" }
+      ]
+    },
+    {
+      "id": "services",
+      "title": "Services and consumer protection",
+      "summary": "Where a service is supplied under a consumer contract, the Consumer Rights Act 2015 requires reasonable care and skill. How consumer law applies to a particular postgraduate arrangement depends on its terms and circumstances.",
+      "action": "Keep the relevant course information, terms and correspondence when raising a service concern. The CMA’s student guide focuses on undergraduate courses; obtain advice about its relevance to a postgraduate research arrangement.",
+      "links": [
+        { "label": "Consumer Rights Act 2015, section 49", "url": "https://www.legislation.gov.uk/ukpga/2015/15/section/49" },
+        { "label": "GOV.UK / CMA: higher education consumer rights guide", "url": "https://www.gov.uk/government/publications/higher-education-guide-to-consumer-rights-for-students" }
+      ]
+    },
+    {
+      "id": "complaints",
+      "title": "Raising a concern and seeking review",
+      "summary": "Start with the university’s published complaints procedure. Unresolved complaints may be eligible for review by the Office of the Independent Adjudicator for Higher Education after the internal process, subject to its rules. The Office for Students does not resolve individual student disputes.",
+      "action": "Ask for the applicable procedure, written outcome and next review route. Check the relevant time limits promptly. This application records meeting and absence workflows; it does not submit a formal complaint or appeal.",
+      "links": [
+        { "label": "Higher Education Act 2004, Part 2: student complaints", "url": "https://www.legislation.gov.uk/ukpga/2004/8/part/2" },
+        { "label": "Office for Students: complaints and review routes", "url": "https://www.officeforstudents.org.uk/for-students/understanding-students/complaints/complaints-about-a-university-or-college/" }
+      ]
+    },
+    {
+      "id": "immigration",
+      "title": "Visa conditions and qualified advice",
+      "summary": "Permission to study, work or undertake other activities depends on your immigration permission and the applicable rules. The Student route does not give every student the same work entitlement. A signature or absence approval in this application does not change visa conditions or establish permission to travel or work.",
+      "action": "Check your own permission and seek advice before changing study, employment or travel arrangements where immigration consequences are uncertain. Imperial International Student Support provides specialist advice. GOV.UK explains how to find a registered immigration adviser or an authorised legal professional.",
+      "links": [
+        { "label": "Home Office: Immigration Rules, Appendix Student", "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student" },
+        { "label": "GOV.UK: Student visa conditions", "url": "https://www.gov.uk/student-visa" },
+        { "label": "GOV.UK: find an immigration adviser", "url": "https://www.gov.uk/find-an-immigration-adviser/search-for-an-adviser" },
+        { "label": "Imperial International Student Support", "url": "https://www.imperial.ac.uk/students/international-students/" }
+      ]
+    }
+  ]
+}

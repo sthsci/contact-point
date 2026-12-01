@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Check, Copy, Link2 } from "lucide-react";
 import { Modal } from "./signature";
 import { recordPath, absencePath } from "../lib/links";
+import { useClientRuntime } from "./client-runtime";
 export default function ShareRecord({
   id,
   demo,
@@ -14,6 +15,7 @@ export default function ShareRecord({
   unsaved: boolean;
   kind?: "record" | "absence";
 }) {
+  const runtime = useClientRuntime();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
@@ -25,7 +27,7 @@ export default function ShareRecord({
         onClick={() => {
           setUrl(
             window.location.origin +
-              (kind === "absence" ? absencePath(id) : recordPath(id)),
+              runtime.path(kind === "absence" ? absencePath(id) : recordPath(id)),
           );
           setCopied(false);
           setCopyError(false);
@@ -43,12 +45,12 @@ export default function ShareRecord({
           eyebrow="RECORD ACCESS"
           onClose={() => setOpen(false)}
         >
-          <p className="muted">
+          {runtime.simulator ? <p className="muted">This demonstrates the sharing control. Simulator records exist only in this open tab; another visitor will not receive the record through this link. In the departmental application, the assigned supervisor or administrator signs in to open it.</p> : <p className="muted">
             Copy this link and send it to your assigned supervisor or department
             administrator. They must sign in with an authorised account to open
             the {kind === "absence" ? "request" : "record"}.
-          </p>
-          {demo && (
+          </p>}
+          {demo && !runtime.simulator && (
             <div className="email-notice">
               Demonstration links work within this demo account. Another account
               has a separate fictional workspace; this link does not grant

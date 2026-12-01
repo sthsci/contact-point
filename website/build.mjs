@@ -1,16 +1,18 @@
-import { readFile, writeFile, mkdir, rm, copyFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm, copyFile, cp } from "node:fs/promises";
 import { dirname, resolve, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
+import { build } from "vite";
+import react from "@vitejs/plugin-react";
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const root = resolve(directory, "..");
 const output = resolve(directory, "_site");
 const repository = "https://github.com/sthsci/contact-point";
 const applicationTitle = "International students visa compliance";
-// Only these reviewed documents are published. Never copy the checkout or build output.
+// Only reviewed guides and browser components are published; no server bundle or database.
 const pages = [
-  ["README.md", "index.html", "Overview and installation"],
+  ["docs/SIMULATOR.md", "simulator-guide.html", "Simulator walkthrough"],
   ["docs/ADMIN_GUIDE.md", "administrator.html", "Administrator guide"],
   ["docs/STUDENT_GUIDE.md", "student.html", "Student guide"],
   ["docs/SUPERVISOR_GUIDE.md", "supervisor.html", "Supervisor guide"],
@@ -19,11 +21,13 @@ const pages = [
   ["docs/EMAIL_AND_SHARING.md", "email-and-sharing.html", "Record links and email"],
   ["docs/DATA_STORAGE.md", "data-storage.html", "Data storage and protection"],
   ["docs/DEPLOYMENT.md", "deployment.html", "Technical deployment"],
-  ["docs/GITHUB_PAGES.md", "github-pages.html", "Publish the documentation"],
+  ["docs/GITHUB_PAGES.md", "github-pages.html", "Publish the simulator"],
   ["docs/ACCEPTANCE.md", "acceptance.html", "Acceptance checks"],
   ["docs/FORM_MAPPING.md", "form-mapping.html", "Form specification"],
+  ["docs/STUDENT_RIGHTS.md", "student-rights.html", "International students’ rights"],
 ];
 const destinations = new Map(pages.map(([source, destination]) => [source, destination]));
+destinations.set("README.md", `${repository}/blob/main/README.md`);
 const escape = (text) => String(text).replace(/[&<>"']/g, (char) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const baseSlug = (text) => text.toLowerCase().replace(/<[^>]*>/g, "")
@@ -73,7 +77,7 @@ for (const [source, destination, label] of pages) {
   });
   const markdown = await readFile(resolve(root, source), "utf8");
   const body = parser.parse(markdown);
-  const navigation = pages.map(([, route, name]) =>
+  const navigation = `<a href="index.html">Open interactive simulator</a><a href="${repository}/blob/main/README.md">DoLS operating guide (README)</a>` + pages.map(([, route, name]) =>
     `<a href="${route}"${route === destination ? ' aria-current="page"' : ""}>${escape(name)}</a>`).join("\n");
   const contents = headings.map(({ id, text }) => `<li><a href="#${escape(id)}">${text}</a></li>`).join("\n");
   const html = `<!doctype html>
@@ -104,13 +108,12 @@ for (const [source, destination, label] of pages) {
     </aside>
     <main id="document" tabindex="-1">
       <div class="document-label">${escape(label)}</div>
-      <p class="document-notice">This website provides instructions. Student records and signatures are entered in a separately hosted application.</p>
       <details class="contents"><summary>On this page</summary><ul>${contents}</ul></details>
       <article>${body}</article>
       <div class="document-source"><a href="${repository}/blob/main/${source}">View the source document on GitHub</a></div>
     </main>
   </div>
-  <footer><p>Independent prototype for Life Sciences. No official Imperial College London endorsement is claimed.</p><p>This documentation website contains no student records.</p></footer>
+  <footer><p>Independent prototype for Life Sciences. No official Imperial College London endorsement is claimed.</p></footer>
 </body>
 </html>`;
   await writeFile(resolve(output, destination), html);
@@ -127,4 +130,16 @@ for (const page of builtPages) {
       throw new Error(`Broken internal link: ${page.destination} -> ${link}`);
   }
 }
-console.log(`Built and checked ${pages.length} documentation pages in ${output}`);
+await build({
+  configFile: false,
+  root: resolve(directory, "simulator"),
+  base: "./",
+  publicDir: false,
+  plugins: [react()],
+  build: { outDir: output, emptyOutDir: false, sourcemap: false },
+});
+for (const asset of ["branding", "templates", "fonts"])
+  await cp(resolve(root, "public", asset), resolve(output, asset), { recursive: true });
+const entry = await readFile(resolve(output, "index.html"), "utf8");
+if (!entry.includes('type="module"') || entry.includes('src="/assets/')) throw new Error("Simulator must include a script and work under a repository subpath.");
+console.log(`Built the interactive simulator and checked ${pages.length} guides in ${output}`);

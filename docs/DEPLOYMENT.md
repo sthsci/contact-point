@@ -6,7 +6,7 @@ This guide is for the system operator who installs and maintains the app. Depart
 
 | Target | What is available in this repository |
 | --- | --- |
-| GitHub Pages | Public installation and user documentation; no application server or records |
+| GitHub Pages | Public browser simulator and role guides; simulated records stay in tab memory |
 | Local machine | Fictional-data demonstration with simulated sign-in and a persistent local database |
 | Remote Linux machine or Imperial VM | The local demonstration accessed through an SSH tunnel; evaluation only |
 | Sites / Cloudflare Workers and D1 | The supplied production runtime and identity gateway integration |
@@ -95,7 +95,7 @@ See [record links and Microsoft 365 email notices](EMAIL_AND_SHARING.md) for the
 
 Read [Data storage, protection and institutional clearance](DATA_STORAGE.md) before configuring a departmental environment. It records the storage locations, implemented controls and verification gaps, and provides an internal clearance template. No completed institutional clearance is included in this repository.
 
-`workspaces` holds the people directory, reporting cycles and concurrency version. `memberships` binds a stable identity to a person in a workspace. `records` contains one row per student per reporting month, with the fields, signatures and history. `email_campaigns` and `email_deliveries` retain approved notices, recipient details, initiating administrator and dispatch results. A unique index prevents duplicate monthly records. Signed snapshots preserve prior submitted content when corrections are requested.
+`workspaces` holds the people directory, reporting cycles and concurrency version. `memberships` binds a stable identity to a person in a workspace. `records` contains one row per student per reporting month, with the fields, signatures and history. `absence_requests` retains absence details, three signatures, notification confirmations and prior signed versions. `email_campaigns` and `email_deliveries` retain approved notices, recipient details, initiating administrator and dispatch results. A unique index prevents duplicate monthly meeting records. Signed snapshots preserve prior submitted content when corrections are requested.
 
 All write operations use parameterised SQL. The version update and record write run in a transactionally committed D1 batch, with the record write gated on that transaction's unique token. See [Cloudflare's D1 batch API](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch).
 

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, Mail, RefreshCw, Send, Square, Eye } from "lucide-react";
 import type { Cycle, Role } from "../lib/domain";
+import { useClientRuntime } from "./client-runtime";
 import type {
   CampaignView,
   DeliveryStatus,
@@ -30,6 +31,7 @@ export default function EmailPanel({
   onCycleChange: (id: string) => void;
   persona: Role;
 }) {
+  const runtime = useClientRuntime();
   const [overview, setOverview] = useState<MailOverview | null>(null);
   const [kind, setKind] = useState<NoticeKind>("opening");
   const [preview, setPreview] = useState<NoticePreview | null>(null);
@@ -43,7 +45,7 @@ export default function EmailPanel({
   const endpoint = `/api/notifications?persona=${persona}`;
   const request = useCallback(
     async <T,>(body?: Record<string, unknown>): Promise<T> => {
-      const response = await fetch(
+      const response = await runtime.request(
         endpoint,
         body
           ? {
@@ -60,7 +62,7 @@ export default function EmailPanel({
         );
       return result;
     },
-    [endpoint],
+    [endpoint, runtime],
   );
   const refresh = useCallback(async () => {
     const value = await request<MailOverview>();

@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import { Download, LoaderCircle, Printer } from "lucide-react";
 import type { Meeting, Person } from "../lib/domain";
 import type { AbsenceRequest } from "../lib/absence";
+import { useClientRuntime } from "./client-runtime";
 
 export default function PrintForm(
   props:
     | { meeting: Meeting; student: Person; unsaved?: boolean }
     | { absence: AbsenceRequest; unsaved?: boolean },
 ) {
+  const runtime = useClientRuntime();
   const [busy, setBusy] = useState(false),
     [url, setUrl] = useState(""),
     [error, setError] = useState("");
@@ -32,8 +34,8 @@ export default function PrintForm(
         "meeting" in props ? "supervisory-report.pdf" : "absence-request.pdf";
       const [library, t, f] = await Promise.all([
         import("../lib/print-forms"),
-        fetch(`/templates/${template}`),
-        fetch("/fonts/NotoSans-Regular.ttf"),
+        fetch(runtime.path(`/templates/${template}`)),
+        fetch(runtime.path("/fonts/NotoSans-Regular.ttf")),
       ]);
       if (!t.ok || !f.ok)
         throw new Error(

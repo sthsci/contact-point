@@ -22,7 +22,7 @@ Drawn signatures are stored as coordinates within the record, rather than upload
 
 | Environment or copy | Actual or proposed location | Responsibility and current limit |
 | --- | --- | --- |
-| GitHub Pages | Static documentation on GitHub's hosting | The publication build includes only approved documentation files. It has no meeting submission endpoint or record database. |
+| GitHub Pages simulator | Browser assets on GitHub; fictional record state in the current browser tab's memory | No record submission endpoint, shared database, localStorage or IndexedDB. Refresh, close or Reset demo clears the simulated state. Downloaded files and website access logs are separate copies. |
 | Source repository | The private GitHub application repository | Application source and fictional examples. Local state, secrets and working rosters are excluded by the current ignore rules. Ignore rules are not encryption and can be overridden. |
 | Local evaluation | `.wrangler/state/` in the project directory on the local computer | Persistent local database files. The device operator controls filesystem access and disk encryption. |
 | Remote VM evaluation | `.wrangler/state/` in the checkout on the remote VM | The database remains on that VM. The user's browser holds displayed records and unsaved form values during use. |
@@ -36,7 +36,7 @@ Drawn signatures are stored as coordinates within the record, rather than upload
 
 Generated report and absence PDFs are created in browser memory from saved data and blank templates. Filled PDFs are not uploaded or persisted as extra server files. Downloads, print spools and paper copies require separate protection. The public application assets contain only the supplied blank templates, logo and print font.
 
-The application does not use browser local storage or IndexedDB as its record database. Unsaved edits remain in the page's memory; users must save their draft to persist it. Browser print, download and screen-capture functions can still create copies. Signing out or revoking an account does not remove copies already downloaded.
+The application does not use browser local storage or IndexedDB as its record database. In a server-backed installation, unsaved edits remain in page memory and Save draft writes to the database. In the public simulator, even saved drafts remain only in tab memory and disappear on refresh or reset. Browser print, download and screen-capture functions can create separate copies. Signing out, resetting a demonstration or revoking an account does not remove copies already downloaded.
 
 The application code does not invoke an AI model to analyse meeting records. Hosted requests still pass through the authentication gateway and application hosting infrastructure, so those providers remain part of the processing arrangement.
 

@@ -1,13 +1,7 @@
-name: Publish project documentation
+name: Publish simulator and guides
 on:
   push:
     branches: [main]
-    paths:
-      - README.md
-      - docs/**
-      - website/**
-      - public/branding/**
-      - .github/workflows/pages.yml
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,8 +17,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: website/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            website/package-lock.json
+      - run: npm ci
       - run: npm --prefix website ci
+      - run: node scripts/write-rights-guide.mjs
       - run: npm --prefix website run build
       - uses: actions/upload-pages-artifact@v4
         with:

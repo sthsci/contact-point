@@ -10,6 +10,7 @@ import {
 import type { Role } from "../lib/domain";
 import { roleGuides, roleNames, statusGuidance } from "../lib/guidance";
 import type { GuideAction } from "../lib/guidance";
+import { useClientRuntime } from "./client-runtime";
 
 export default function RoleGuide({
   role,
@@ -22,6 +23,7 @@ export default function RoleGuide({
   month?: string;
   onAction: (action: GuideAction) => void;
 }) {
+  const runtime = useClientRuntime();
   const [view, setView] = useState<Role>(role);
   const guide = roleGuides[view];
   return (
@@ -88,8 +90,7 @@ export default function RoleGuide({
             and changes to assignments are not available in the interface yet.
           </p>
           <p>
-            The demo uses fictional records and ChatGPT sign-in. Imperial single
-            sign-on still requires integration.
+            {runtime.simulator ? "This simulator uses fictional records and requires no sign-in." : "The hosted demo uses fictional records and ChatGPT sign-in."} Imperial single sign-on still requires integration.
           </p>
         </details>
       )}

@@ -47,7 +47,7 @@ Use a separate approved departmental deployment. Microsoft 365 email configurati
 
 The adapter obtains a short-lived access token with the OAuth client-credentials flow, then calls Microsoft Graph `sendMail`. This implementation uses a client secret; certificate or federated-credential support would require an adapter change. Keep credentials server-side and rotate them under ICT's process. [Microsoft identity-platform client-credentials documentation](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow).
 
-The example origin is deliberately fictional. Use the actual approved **application** origin, not the GitHub Pages documentation address. Never send production email from the simulated local sign-in demonstration.
+The example origin is deliberately fictional. Use the actual approved **application** origin, not the GitHub Pages simulator address. Never send production email from the simulated local sign-in demonstration.
 
 ## Dispatch safeguards and recovery
 

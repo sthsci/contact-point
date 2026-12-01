@@ -28,6 +28,7 @@ import type {
 import { Modal, SignDialog, SignatureStamp } from "./signature";
 import PrintForm from "./print-form";
 import ShareRecord from "./share-record";
+import { useClientRuntime } from "./client-runtime";
 
 const displayDate = (date: string) =>
   date
@@ -45,6 +46,7 @@ export default function AbsencePanel({
   persona: string;
   onDirty: (value: boolean) => void;
 }) {
+  const runtime = useClientRuntime();
   const [requests, setRequests] = useState<AbsenceRequest[]>([]),
     [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(true),
@@ -55,14 +57,14 @@ export default function AbsencePanel({
   const newId = useRef<string | null>(null);
   const endpoint = `/api/absences?persona=${persona}`;
   const read = useCallback(async () => {
-    const response = await fetch(endpoint, { cache: "no-store" });
+    const response = await runtime.request(endpoint, { cache: "no-store" });
     const body = (await response.json()) as {
       requests: AbsenceRequest[];
       error?: string;
     };
     if (!response.ok) throw new Error(body.error);
     return body.requests;
-  }, [endpoint]);
+  }, [endpoint, runtime]);
   useEffect(() => {
     let alive = true;
     void read()
@@ -101,7 +103,7 @@ export default function AbsencePanel({
     setError("");
     setNotice("");
     try {
-      const response = await fetch(endpoint, {
+      const response = await runtime.request(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(command),
@@ -169,7 +171,7 @@ export default function AbsencePanel({
           onRefresh={refresh}
           onBack={() => {
             setSelected(null);
-            window.history.replaceState(null, "", "/");
+            window.history.replaceState(null, "", runtime.path("/"));
             setError("");
             setNotice("");
           }}
