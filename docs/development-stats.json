@@ -1,0 +1,58 @@
+{
+  "description": "Initial prototype and installation-guide development baseline; aggregate usage only.",
+  "measured_on": "2026-12-01",
+  "source_commit": "526bec7fe300009473e2bce4594bcfca8ab6cdea",
+  "window": {
+    "start_utc": "2026-11-30T22:15:40.119Z",
+    "end_utc": "2026-12-01T00:12:20.442Z",
+    "elapsed_seconds": 7000.323,
+    "interpretation": "Wall-clock interval, including discussion, implementation, tools, builds and waiting. Excludes the statistics/email update and later work."
+  },
+  "model": "gpt-6-astra",
+  "source_commits": 9,
+  "usage_metadata": {
+    "token_count_events": 440,
+    "duplicate_counter_events": 4,
+    "distinct_usage_increments": 436,
+    "cumulative_counter_resets": 0,
+    "increment_vs_request_mismatches": 0,
+    "maximum_request_input_tokens": 244888,
+    "requests_above_272000_input_tokens": 0
+  },
+  "tokens": {
+    "input_including_cached": 60639973,
+    "cached_input": 59743744,
+    "uncached_input": 896229,
+    "output_including_reasoning": 292543,
+    "reasoning_included_in_output": 71521,
+    "cache_write_input": 0,
+    "total_input_plus_output": 60932516
+  },
+  "api_equivalent_estimate": {
+    "currency": "USD",
+    "rates_checked_on": "2026-12-01",
+    "pricing_sources": [
+      "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      "https://developers.openai.com/api/docs/pricing"
+    ],
+    "standard_rates_per_million_tokens": {
+      "uncached_input": 10,
+      "cached_input": 1,
+      "output": 50
+    },
+    "standard_total_unrounded": 83.333184,
+    "fast_multiplier": 2,
+    "fast_total_unrounded": 166.666368,
+    "actual_billed_tier": null,
+    "actual_billed_cost": null,
+    "exclusions": [
+      "Separately charged tools",
+      "Subscriptions, credits and contractual adjustments",
+      "Taxes",
+      "Hosting and storage",
+      "Staff time",
+      "Unrecorded provider-side work"
+    ]
+  },
+  "provenance": "Derived from timestamp and cumulative token-count fields in the local development-session metadata. Private transcript text, account data and local paths are not included."
+}

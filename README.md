@@ -19,6 +19,7 @@ This is an independent Life Sciences prototype, not an official Imperial College
 - [Local installation](#local-installation-and-evaluation), [remote evaluation](#remote-machine-or-vm-evaluation), [Imperial VM request](#requesting-an-imperial-vm-and-domain), and [production deployment](#departmental-production-deployment)
 - [Printing](#absence-requests-and-original-form-printing), [data protection and clearance](#data-storage-protection-and-institutional-clearance), and [service maintenance](#service-maintenance-and-handover)
 - [GitHub Pages publication](#publishing-the-simulator-with-github-pages), [troubleshooting](#installation-troubleshooting), [checks](#check-the-application), and [architecture](#architecture)
+- [Development time, tokens and estimated cost](#development-time-token-use-and-estimated-cost), and [laptop and phone application options](#laptop-and-phone-application-options)
 
 ## Choose an installation route
 
@@ -35,20 +36,25 @@ The guide shows one step at a time, including who performs it, which computer to
 | Evaluate on a remote machine | [VM and SSH setup](#remote-machine-or-vm-evaluation) | The local prerequisites on the VM, plus approved SSH access | VM-hosted evaluation through a private tunnel |
 | Operate with a real departmental cohort | [Departmental deployment](#departmental-production-deployment) | DoLS service owner and ICT implementation | A separate, approved installation after the documented integration and acceptance work |
 
-```mermaid
-flowchart TD
-    A[Choose the purpose] --> B[Try the public simulator]
-    A --> C[Install on one computer]
-    A --> D[Evaluate on an Imperial VM]
-    A --> E[Prepare a department pilot]
-    B --> F[Browser only: fictional records]
-    C --> G[Clone → setup:local → start]
-    D --> H[Install on VM → start → SSH tunnel]
-    E --> I[ICT hosting and identity integration]
-    I --> J[Separate accounts and acceptance checks]
+```text
+┌──────────────────────────────┐
+│ Choose an installation route │
+└──────────────┬───────────────┘
+               │
+               ├── TRY IT ──────> Public simulator
+               │                 Browser + fictional records
+               │
+               ├── LOCAL ───────> Clone → setup:local → start
+               │                 Records stay on this computer
+               │
+               ├── REMOTE ──────> Install on VM → start → SSH tunnel
+               │                 Records stay on the VM
+               │
+               └── DEPARTMENT ──> ICT hosting + identity integration
+                                 Separate accounts + acceptance checks
 ```
 
-The README provides the full written procedure below. GitHub renders the diagram using its [supported Mermaid syntax](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams); the interactive controls are on the linked guide page.
+The README provides the full written procedure below. The diagrams use plain-text boxes and arrows in the style of [ASCIIFlow](https://asciiflow.com/#/), so they remain readable in a source checkout. The interactive controls are on the linked guide page.
 
 For an operator who already has the prerequisites and repository access, the local installation is:
 
@@ -397,11 +403,17 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:5173:127.0.0.1:5173 your-usernam
 
 Press **Ctrl+C** in the tunnel terminal to disconnect, and **Ctrl+C** in the remote application terminal to stop the server. No Imperial domain is needed for this evaluation route.
 
-```mermaid
-flowchart LR
-    B[Browser on your computer] --> T[Terminal B: SSH tunnel]
-    T --> A[Terminal A: application on VM]
-    A --> D[Database on VM: .wrangler/state]
+```text
+┌──────────────────────────┐                ┌──────────────────────────────┐
+│ YOUR COMPUTER            │   SSH tunnel   │ REMOTE VM                    │
+│ Browser on port 5173     ├────────────────> Terminal A: app on port 5173 │
+└──────────────────────────┘   Terminal B   └──────────────┬───────────────┘
+                                                           │
+                                                           ▼
+                                            ┌──────────────────────────────┐
+                                            │ VM DATABASE                  │
+                                            │ .wrangler/state              │
+                                            └──────────────────────────────┘
 ```
 
 **Where to check a problem:** a failed SSH login belongs to VM access; a failed `setup:local` belongs to installation on the VM; a tunnel bind error usually concerns the local port; a browser connection failure requires both terminals to remain open. Reconnect and restart the application if the SSH session hosting Terminal A ends. The next evaluation session needs the start command and tunnel again, not a fresh installation.
@@ -519,6 +531,138 @@ The public entry page is the working browser simulator, including signature form
 | Port 5173 is already in use | Stop the other local preview, or use local port 5174 for the SSH tunnel as described above. |
 | No reporting month is available | In the demonstration, select Administrator and open a month. In department mode, contact the administrator. |
 | Sign-in or records fail on a public VM URL | The evaluation server is intentionally loopback-only. Use the SSH tunnel; a production VM requires the integrations described above. |
+
+## Development time, token use and estimated cost
+
+**The initial prototype and installation guide took approximately 1 hour 57 minutes of elapsed development time. The recorded model workload has an estimated API-equivalent cost of US$83.33 at Standard rates, or US$166.67 at Fast rates.** These are model-usage estimates, not an invoice or the cost of operating a departmental service.
+
+### Measurement window
+
+This is a fixed baseline ending with the installation-guide release at commit [`526bec7`](https://github.com/sthsci/contact-point/commit/526bec7fe300009473e2bce4594bcfca8ab6cdea). It includes the initial implementation, subsequent requested features, documentation, local checks and publication work. It excludes this statistics section, the introductory email and later development. All times below are UTC, also London time on these dates.
+
+| Measure | Recorded result | Interpretation |
+| --- | --- | --- |
+| First user request | 30 November 2026, 22:15:40 | Start of the observed development window |
+| Final completion event | 1 December 2026, 00:12:20 | End of the installation-guide work |
+| Elapsed time | **1 hour 56 minutes 40 seconds** | Wall-clock duration, including discussion, tools, builds and waiting; not a stopwatch measure of human labour |
+| Source history | **9 commits** | From the first source commit at 22:34:16 to the installation-guide commit at 00:10:06 |
+| Model | **GPT-6 Astra** | Recorded model identifier: `gpt-6-astra` |
+| Recorded usage | **436 model-usage increments** | Derived from cumulative session counters; four repeated counter events were ignored |
+
+```text
+30 NOVEMBER 2026                                1 DECEMBER 2026
+
+┌────────────────┐    ┌────────────────────┐    ┌──────────────────────────┐
+│ 22:15:40       │    │ 22:34:16           │    │ 00:10:06                 │
+│ First request  ├───>│ First source       ├───>│ Installation guide       │
+└────────────────┘    │ commit: 3c414bb    │    │ commit: 526bec7          │
+                      └────────────────────┘    └────────────┬─────────────┘
+                                                             │
+                                                ┌────────────▼─────────────┐
+                                                │ 00:12:20                 │
+                                                │ Development window ends  │
+                                                └──────────────────────────┘
+
+
+       <────────── 1 hour 56 minutes 40 seconds ──────────>
+```
+
+This measures a prototype built with an existing software framework and hosting tools. It does not measure the time to obtain institutional approval, integrate Imperial sign-in, validate a live cohort or establish an operated service. The optional private-host publication failure described above remains outside the successful GitHub Pages and local-evaluation outcome.
+
+### Token accounting
+
+The figures come from the development session's cumulative usage metadata. They include conversation context, instructions and tool results processed across successive requests. They are **not** a count of unique source-code tokens or words written. Reused context accounts for 98.52% of input tokens.
+
+| Token category | Recorded tokens | Counting rule |
+| --- | ---: | --- |
+| Input, including cached input | 60,639,973 | Total input across the measured requests |
+| Cached input | 59,743,744 | Included in input; priced separately below |
+| Uncached input | 896,229 | Input minus cached input |
+| Output | 292,543 | Includes 71,521 recorded reasoning tokens |
+| **Input plus output** | **60,932,516** | Cached input and reasoning are not added again |
+| Cache-write input | 0 | No separately recorded cache-write tokens |
+
+The counters were monotonic. Each of the 436 distinct increments matched its corresponding per-request usage record. The largest input was 244,888 tokens, below the model's 272,000-token long-context pricing threshold. The [aggregate measurement record](docs/development-stats.json) contains the dates, counts, calculation inputs and source revision. Private conversation text, account credentials and local session paths are excluded.
+
+### Estimated model cost
+
+The calculation uses the published GPT-6 Astra API prices checked on **1 December 2026**: US$10 per million uncached input tokens, US$1 per million cached input tokens, and US$50 per million output tokens under Standard processing. Fast processing is twice the applicable rates. See the [official model pricing](https://developers.openai.com/api/docs/models/gpt-6-astra) and [API price schedule](https://developers.openai.com/api/docs/pricing).
+
+| Component | Millions of tokens | Standard calculation | Estimated US$ |
+| --- | ---: | --- | ---: |
+| Uncached input | 0.896229 | 0.896229 × $10 | 8.96 |
+| Cached input | 59.743744 | 59.743744 × $1 | 59.74 |
+| Output, including reasoning | 0.292543 | 0.292543 × $50 | 14.63 |
+| **Standard total** | | **Sum before rounding** | **83.33** |
+| **Fast total** | | **Standard total × 2** | **166.67** |
+
+```text
+┌────────────────────────────┐
+│ Recorded model usage       │
+│ 60,932,516 total tokens    │
+└─────────────┬──────────────┘
+              │  Apply rates to each category, once
+              ▼
+┌────────────────────────────┐      ┌────────────────────────────┐
+│ STANDARD API EQUIVALENT    ├─────>│ FAST API EQUIVALENT        │
+│ US$83.33                   │  × 2 │ US$166.67                  │
+└────────────────────────────┘      └────────────────────────────┘
+```
+
+GPT-6 Astra was used during development. The application does not call a language model to process student records, so this estimate is not a per-student operating charge.
+
+No billing export was supplied, and the usage metadata does not identify the billed processing tier. Both scenarios are therefore shown. Codex subscription allowances, credits and contractual pricing can produce a different actual charge. These estimates exclude separately charged tools, subscriptions, taxes, hosting, storage, staff time and any unrecorded provider-side work. They do not imply that the project cost nothing to develop or deploy.
+
+To recalculate future model usage, separate uncached input, cached input and output, multiply each by the applicable per-million-token rate, and sum before rounding. Apply any long-context or service-tier adjustment per request. A repeat of this measured workload would add approximately US$83.33 under Standard processing or US$166.67 under Fast processing at the cited rates; this is a comparison scenario, not a prediction of the next feature's token consumption.
+
+## Laptop and phone application options
+
+**The interface already runs in a browser on a laptop or phone.** Students and supervisors do not need to install the source code. The public simulator is available now; shared real records require the authenticated departmental installation described above.
+
+An **installable progressive web app (PWA)** is the proposed next step if DoLS wants an app icon and a separate application window. It can reuse the present interface and server. Installation requires appropriate web-app metadata and secure hosting, and support varies by browser and device. A service worker is not required solely for installation. See [MDN's PWA installation guidance](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable).
+
+This version has no PWA manifest, dedicated installation flow, native mobile package or desktop installer. Some browsers offer their own website shortcuts, but those do not constitute a tested application release.
+
+```text
+┌──────────────────────────────────────────────────────────────────────────┐
+│ PRESENT INTERFACE: meetings, signatures, absences and administration     │
+└─────────────────────────────────────┬────────────────────────────────────┘
+                                      │ Reuse the interface
+            ┌─────────────────────────┼─────────────────────────┐
+            ▼                         ▼                         ▼
+┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐
+│ BROWSER              │  │ INSTALLABLE PWA      │  │ PACKAGED APPLICATION │
+│ Laptop or phone      │  │ Icon + app window    │  │ Mobile + desktop     │
+│ Available now        │  │ Proposed option      │  │ Separate release     │
+└───────────┬──────────┘  └───────────┬──────────┘  └───────────┬──────────┘
+            └─────────────────────────┼─────────────────────────┘
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│ SHARED DEPARTMENTAL SERVICE                                              │
+│ Imperial sign-in + approved hosting + protected central data             │
+│ Required for real records whichever interface is selected                │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+### Additional work and planning allowance
+
+The following are **preliminary engineering estimates, not measured delivery times or quotations**. One person-day means eight hours of implementation and verification by a developer familiar with this code. Costs use an explicitly chosen planning allowance of **£500 per person-day**, not an asserted Imperial or contractor rate. Replace that assumption with the department's actual staff or procurement cost. Approval and procurement waiting time is additional.
+
+| Work package | Additional effort | Illustrative labour allowance | Scope and assumptions |
+| --- | ---: | ---: | --- |
+| Use the existing browser simulator on laptops and phones | No additional development | £0 additional development allowance | The demonstration already exists; this is not a production hosting allowance |
+| Add PWA installation to the existing interface | **2–4 person-days** | **£1,000–£2,000** | Manifest, icons, install instructions, update behaviour, sign-in redirect checks, and touch/keyboard/signature/PDF checks on agreed iOS, Android, macOS and Windows devices |
+| Prepare the shared departmental service using the existing Worker/D1 architecture, if approved | **10–20 person-days** | **£5,000–£10,000** | Imperial identity integration, membership provisioning, Microsoft 365 configuration, approved storage and backups, access and recovery checks, cohort acceptance and operator handover |
+| Adapt the server to a conventional VM runtime/database | **A further 5–10 person-days** | **A further £2,500–£5,000** | Conditional on choosing a conventional VM instead of the current hosting architecture; runtime, database and deployment changes require scoping with ICT |
+| Package the existing web interface for iOS, Android, macOS and Windows | **15–30 person-days** | **£7,500–£15,000** | Alternative to the PWA route; signing, build/release pipelines, app links, authentication, printing/sharing, platform testing and distribution. Assumes wrappers around the current interface, not four independent native rewrites |
+
+The shared service is common work. **Choose PWA or packaged applications; do not add both allowances unless both are wanted.** Under these assumptions, an approved existing-hosting service with a PWA would total **12–24 person-days (£6,000–£12,000)**. Choosing a conventional VM adds the conditional adaptation allowance. Institutional decisions, external security review and major accessibility or security findings may change the scope.
+
+AI usage, developer accounts, app-store charges, devices, hosting, backups, support and taxes are excluded from these labour figures. Future AI cost should be calculated from its recorded tokens using the method above; developer-days do not determine token consumption. The prototype's two-hour elapsed time is not a forecast for a tested institutional deployment.
+
+For the PWA route, retain records and signatures in the approved central service. Do not cache authenticated records, signatures or API responses for offline use. If a service worker is added for static assets or updates, test its cache rules and sign-out behaviour. Offline recording and later synchronisation would be a separate feature with conflict, storage and consent requirements.
+
+**Suggested acceptance sequence:** agree the devices and hosting route; complete the shared service; test separate student, supervisor and administrator accounts; check signatures, PDF output, absence decisions and email notices; then verify installation, updates and sign-out on each supported device. The department can continue with the browser service while considering whether installation adds enough value.
 
 ## Check the application
 
