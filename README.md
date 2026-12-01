@@ -36,25 +36,20 @@ The guide shows one step at a time, including who performs it, which computer to
 | Evaluate on a remote machine | [VM and SSH setup](#remote-machine-or-vm-evaluation) | The local prerequisites on the VM, plus approved SSH access | VM-hosted evaluation through a private tunnel |
 | Operate with a real departmental cohort | [Departmental deployment](#departmental-production-deployment) | DoLS service owner and ICT implementation | A separate, approved installation after the documented integration and acceptance work |
 
-```text
-┌──────────────────────────────┐
-│ Choose an installation route │
-└──────────────┬───────────────┘
-               │
-               ├── TRY IT ──────> Public simulator
-               │                 Browser + fictional records
-               │
-               ├── LOCAL ───────> Clone → setup:local → start
-               │                 Records stay on this computer
-               │
-               ├── REMOTE ──────> Install on VM → start → SSH tunnel
-               │                 Records stay on the VM
-               │
-               └── DEPARTMENT ──> ICT hosting + identity integration
-                                 Separate accounts + acceptance checks
+```mermaid
+flowchart TD
+    A[Choose the purpose] --> B[Try the public simulator]
+    A --> C[Install on one computer]
+    A --> D[Evaluate on an Imperial VM]
+    A --> E[Prepare a department pilot]
+    B --> F[Browser only: fictional records]
+    C --> G[Clone → setup:local → start]
+    D --> H[Install on VM → start → SSH tunnel]
+    E --> I[ICT hosting and identity integration]
+    I --> J[Separate accounts and acceptance checks]
 ```
 
-The README provides the full written procedure below. The diagrams use plain-text boxes and arrows in the style of [ASCIIFlow](https://asciiflow.com/#/), so they remain readable in a source checkout. The interactive controls are on the linked guide page.
+The README provides the full written procedure below. GitHub renders the diagram using its [supported Mermaid syntax](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams); the interactive controls are on the linked guide page.
 
 For an operator who already has the prerequisites and repository access, the local installation is:
 
